@@ -1,7 +1,7 @@
 # FROG Coffee Club — Development Roadmap
 
-**Last updated:** 2026-11-26  
-**Active Phase:** Phase 02 — Project Setup (Completed — awaiting approval for Phase 03)  
+**Last updated:** 2026-12-02  
+**Active Phase:** Phase 04 — Database Implementation (Completed — awaiting approval for Phase 05)  
 **Approach:** Specification-driven, database-first, one modular monolith (Next.js App Router + Supabase), shipping incrementally one phase at a time.
 
 ---
@@ -58,8 +58,8 @@
 - [x] Create `README.md` with reproducible local setup and `.env.example` (placeholder keys only, no secrets).
 - [x] Configure ESLint, TypeScript `typecheck`, Vitest (`vitest.config.ts` + smoke test), Playwright (`playwright.config.ts`), and GitHub Actions CI (`.github/workflows/ci.yml`).
 - [x] Verify `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` all pass with zero errors.
-- [ ] Connect GitHub remote repository & Vercel preview deployment (when user provides remote URL / links Vercel).
-- [ ] Reconnect user's FROG Supabase dev account in Antigravity Plugins Manager so Supabase MCP inspects the right dev project.
+- [x] Connect GitHub remote repository (`https://github.com/bamba-ops/frog.git`) and push initial setup commit (`b79ce18`); Vercel preview deployment to be linked when ready.
+- [x] Reconnect user's FROG Supabase dev account (`frog_dev` / `fdrcwmnfyzbiygkceigf`) via `mcp_config.json`.
 
 ### Acceptance Criteria
 - `pnpm install`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` pass cleanly.
@@ -70,17 +70,17 @@
 
 ## Phase 03 — Database Architecture
 
-**Status:** Pending  
+**Status:** Completed (Verified — awaiting approval for Phase 04)  
 **Dependencies:** Phase 02 approved  
-**Blockers:** Confirmation of loyalty rounding/carry & partial-refund policy (D004, D009) before finalizing production rules (can proceed with configurable draft rules).
+**Blockers:** None (draft loyalty rules `D004`/`D009` modeled via versioned `loyalty_rule_versions` and `rewards` tables).
 
 ### Tasks
-- [ ] Design full conceptual schema covering MVP and post-MVP extensibility (without prematurely building post-MVP tables).
-- [ ] Define MVP tables: `profiles`, `memberships`, `stores`, `staff_roles`, `loyalty_rule_versions`, `loyalty_accounts`, `loyalty_ledger`, `rewards`, `redemption_holds`, `sales`, `sale_items`, `refunds`, `audit_events`, `catalog_categories`, `catalog_items`, `catalog_variants`, `events`, `event_reservations`, `event_tickets`, `consents`.
-- [ ] Specify primary/foreign keys, integer centimes for MAD, integer points, unique constraints (store+receipt ID, idempotency keys, hashed tokens), check constraints, and indexes.
-- [ ] Design PostgreSQL transaction boundaries, row locking, and `SECURITY DEFINER` RPCs with explicit `search_path`.
-- [ ] Define role-based authorization matrix (public, member, barista/staff, manager, admin/owner) and RLS policies.
-- [ ] Produce `docs/DATABASE_SCHEMA.md`, `docs/ERD.md`, `docs/BUSINESS_RULES.md`, and `docs/SECURITY.md`.
+- [x] Design full conceptual schema covering MVP and post-MVP extensibility (without prematurely building post-MVP tables).
+- [x] Define MVP tables (`stores`, `profiles`, `consents`, `staff_roles`, `memberships`, `member_qr_tokens`, `loyalty_rule_versions`, `loyalty_accounts`, `rewards`, `redemption_holds`, `sales`, `sale_items`, `refunds`, `loyalty_ledger`, `catalog_categories`, `catalog_items`, `catalog_variants`, `catalog_modifiers`, `stock_movements`, `events`, `event_reservations`, `event_tickets`, `audit_events`).
+- [x] Specify `bigint generated always as identity` PKs, FK indexes on every foreign key, integer centimes for MAD, integer points, unique constraints (`(store_id, external_receipt_id)`, `idempotency_key`, `token_hash`), and check constraints.
+- [x] Design PostgreSQL transaction boundaries, deterministic row-locking order, `private` schema helpers, and `SECURITY DEFINER` RPCs with `SET search_path = ''`.
+- [x] Define role-based authorization matrix (`anon`, `member`, `barista`, `manager`, `admin`), RLS policies (`(select auth.uid())`), and CNDP privacy controls.
+- [x] Produce `docs/DATABASE_SCHEMA.md`, `docs/ERD.md`, `docs/BUSINESS_RULES.md`, and `docs/SECURITY.md`.
 
 ### Acceptance Criteria
 - Schema enforces immutability of loyalty/audit ledgers, prevents duplicate receipts, double redemptions, negative spendable balances, and workshop overbooking.
@@ -91,17 +91,17 @@
 
 ## Phase 04 — Database Implementation
 
-**Status:** Pending  
+**Status:** Completed (Verified — awaiting approval for Phase 05)  
 **Dependencies:** Phase 03 approved  
-**Blockers:** Local Supabase Docker environment running.
+**Blockers:** None (`frog_dev` PostgreSQL 17.12 live, seeded, tested, and typed).
 
 ### Tasks
-- [ ] Write version-controlled SQL migrations in `supabase/migrations/`.
-- [ ] Implement transactional database functions (earn points, reserve/release/consume redemption hold, refund reversal, atomic event reservation/check-in).
-- [ ] Implement RLS policies and explicit table/function grants.
-- [ ] Create synthetic seed data (`supabase/seed.sql`) with clearly labeled mock users/menu/events (no real customer data).
-- [ ] Write pgTAP database tests covering constraints, RLS isolation, concurrency/locking, idempotency, and unauthorized writes.
-- [ ] Generate TypeScript database types directly from the live local schema.
+- [x] Write and apply version-controlled SQL migrations in `supabase/migrations/` (`20261202161146_create_core_schemas_and_tables.sql`, `20261202161439_create_rls_policies_and_grants.sql`, `20261202161956_create_transactional_rpcs.sql`).
+- [x] Implement transactional database functions (`issue_member_qr_token`, `reserve_reward_hold`, `release_reward_hold`, `lookup_member_for_staff`, `record_verified_sale`, `process_sale_refund`, `reserve_event_spot`, `cancel_event_reservation`, `check_in_event_ticket`).
+- [x] Implement RLS policies across all 23 MVP tables + explicit `REVOKE`/`GRANT` privileges + `auth.users` signup trigger.
+- [x] Create and apply idempotent seed data (`supabase/seed.sql` — Gauthier store, v1 draft rule, 3 rewards, 37 priced CEO menu items + 7 draft unpriced/TBC items, 5 modifiers, 3 `[DEMO]` draft workshops).
+- [x] Write and execute pgTAP database test suite (`supabase/tests/database/01_frog_mvp.test.sql` — **27/27 tests passed**) and run Supabase security/performance advisors.
+- [x] Generate TypeScript database types (`lib/supabase/database.types.ts`) directly from `frog_dev` and wire typed clients (`lib/supabase/client.ts`, `lib/supabase/server.ts`).
 
 ### Acceptance Criteria
 - `supabase db reset` succeeds cleanly from scratch.
@@ -117,12 +117,12 @@
 **Blockers:** Confirm `v2.1_*` PNGs as canonical and confirm Stitch lime accent usage (`D010`); font licenses before production.
 
 ### Tasks
-- [ ] Add approved original Logo A asset (`public/brand/`) and Stitch reference PNGs (`docs/design/`, never served as UI).
-- [ ] Configure brand design tokens in Tailwind CSS (Forest `#294936`, Sage `#A8B99A`, Warm Cream `#F5F0E6`, Espresso `#49372F`) and approved typography.
+- [ ] Add approved original Logo A assets (`public/brand/` + favicons/PWA icons per `docs/BRAND_ASSETS_AND_RESPONSIVE.md`) and keep Stitch reference PNGs in `docs/design/` (never served as UI).
+- [ ] Configure brand design tokens in Tailwind CSS (Forest `#294936`, Sage `#A8B99A`, Warm Cream `#F5F0E6`, Espresso `#49372F`, Stitch `v2.1` Lime accent) and approved typography.
 - [ ] Install and customize foundational `shadcn/ui` primitives (Button, Card, Badge, Input, Form, Dialog, Sheet, Table, Tabs, Toast).
-- [ ] Build shared layout shells for Public, Member (`/club`), Staff (`/staff`), and Admin (`/admin`) with mobile-first navigation.
-- [ ] Set up `next-intl` foundation for English/French (and future Arabic RTL readiness), MAD currency formatting, and `Africa/Casablanca` timezone helpers.
-- [ ] Verify accessibility (keyboard nav, contrast, semantic HTML) and responsive breakpoints (`320`, `390`, `768`, `1024`, `1440`).
+- [ ] Build shared responsive layout shells for Public, Member (`/club`), Staff (`/staff`), and Admin (`/admin`) supporting **both Mobile (`390x844`) and Desktop (`1440x900`)** seamlessly.
+- [ ] Set up `next-intl` foundation for French/English (and future Arabic RTL readiness), MAD currency formatting, and `Africa/Casablanca` timezone helpers.
+- [ ] Verify accessibility (keyboard nav, contrast, semantic HTML) and responsive breakpoints (`320`, `390`, `768`, `1024`, `1440`) on both mobile and desktop viewports.
 
 ### Acceptance Criteria
 - Original Logo A is used unaltered; zero rasterized UI screenshots.
@@ -154,12 +154,13 @@
 
 **Status:** Pending  
 **Dependencies:** Phase 04 & Phase 05 approved  
-**Blockers:** Transactional email sender configuration (Resend/SMTP) for staging verification emails.
+**Blockers:** Transactional email sender configuration (Resend/SMTP) and OAuth provider credentials (`Google`, `Apple`, `Facebook`) enabled in Supabase Dashboard (`Authentication -> Sign In / Providers`).
 
 ### Tasks
-- [ ] Implement Supabase SSR Auth flows: registration (`/register`), email verification, login (`/login`), password reset, and logout.
-- [ ] Add Cloudflare Turnstile bot protection on auth forms (if approved in Phase 01).
-- [ ] Implement server-side authorization helpers reading `staff_roles` from trusted DB records (never user-editable metadata).
+- [ ] Implement Supabase SSR Auth flows: Email/Password registration (`/register`), email verification, login (`/login`), password reset, and logout.
+- [ ] Implement Social OAuth login & signup with **Google**, **Apple**, and **Facebook** via native Supabase Auth (`signInWithOAuth` + PKCE `/auth/callback` `exchangeCodeForSession`), including first-login CNDP `terms_privacy` consent capture if not yet recorded.
+- [ ] Add Cloudflare Turnstile bot protection on auth forms.
+- [ ] Implement server-side authorization helpers reading `staff_roles` from trusted DB records (never user-editable metadata or OAuth provider metadata).
 - [ ] Build member home dashboard (`/club`), profile management (`/club/profile`), and digital membership card (`/club/card`) with opaque QR token (via `qrcode`, zero PII in QR payload).
 - [ ] Enforce route protection and role boundaries (unauth -> `/login`; member blocked from `/staff` and `/admin`).
 - [ ] Write unit and E2E tests for auth flows and cross-user isolation.
