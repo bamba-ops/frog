@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import { ThemeProvider } from "next-themes";
+import {
+  Fraunces,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+} from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { Toaster } from "@/components/ui/sonner";
+import { getLocaleDirection, type SupportedLocale } from "@/lib/format";
 import "./globals.css";
 
 const defaultUrl = process.env.VERCEL_URL
@@ -9,32 +17,59 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Next.js and Supabase Starter Kit",
-  description: "The fastest way to build apps with Next.js and Supabase",
+  title: {
+    default: "FROG Coffee Club — Gauthier, Casablanca",
+    template: "%s · FROG Coffee Club",
+  },
+  description:
+    "Moroccan-founded specialty coffee, analog vinyl listening, workshops & lifestyle club in Gauthier, Casablanca.",
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const fontSans = Plus_Jakarta_Sans({
+  variable: "--font-sans",
   display: "swap",
   subsets: ["latin"],
 });
 
-export default function RootLayout({
+const fontDisplay = Space_Grotesk({
+  variable: "--font-display",
+  display: "swap",
+  subsets: ["latin"],
+});
+
+const fontSerif = Fraunces({
+  variable: "--font-serif",
+  display: "swap",
+  subsets: ["latin"],
+});
+
+const fontMono = JetBrains_Mono({
+  variable: "--font-mono",
+  display: "swap",
+  subsets: ["latin"],
+});
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = (await getLocale()) as SupportedLocale;
+  const messages = await getMessages();
+  const dir = getLocaleDirection(locale);
+
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.className} antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+    <html
+      lang={locale}
+      dir={dir}
+      className={`${fontSans.variable} ${fontDisplay.variable} ${fontSerif.variable} ${fontMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+        <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
-        </ThemeProvider>
+          <Toaster />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

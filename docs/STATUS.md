@@ -1,7 +1,7 @@
 # Project Status — FROG Coffee Club
 
-**Date:** 2026-12-02  
-**Active Phase:** Phase 04 — Database Implementation (**Completed — awaiting approval for Phase 05**)
+**Date:** 2026-12-08  
+**Active Phase:** Phase 06 — Landing Page (**Completed — awaiting approval for Phase 07**)
 
 ---
 
@@ -9,20 +9,17 @@
 
 - [x] **Phase 00 — Project Discovery:** Repository, toolchain, Logo A (`docs/design/clipboard.png`), and all 26 Stitch PNGs (`FROG COFFEE CLUB — The Pond · V2`) audited and inventoried.
 - [x] **Phase 01 — Technology & Integration Discovery:** Skipped per user direction — full stack, MCPs (`StitchMCP`, `chrome-devtools-mcp`, `shadcn`, `supabase`), design direction (`v2.1` + electric lime accent), and POS name (**Saphir**, deferred) recorded in `docs/decisions.md`.
-- [x] **Phase 02 — Project Setup:**
-  - [x] Git initialized on `main`, connected to `https://github.com/bamba-ops/frog.git`, and pushed (`b79ce18`; `.env` strictly excluded).
-  - [x] Official Next.js `with-supabase` starter scaffolded at root (`next@16.4.6`, `react@19.3.1`, `@supabase/ssr@0.12.7`, `@supabase/supabase-js@2.119.2`, `pnpm-lock.yaml`).
-- [x] **Phase 03 — Database Architecture:**
-  - [x] Created `docs/DATABASE_SCHEMA.md`, `docs/ERD.md`, `docs/BUSINESS_RULES.md`, and `docs/SECURITY.md`.
-- [x] **Phase 04 — Database Implementation:**
-  - [x] Connected `supabase` MCP cleanly to `frog_dev` (`fdrcwmnfyzbiygkceigf`, Postgres 17.12).
-  - [x] Applied 3 SQL migrations (`23` MVP tables, FK indexes, append-only triggers, auth signup trigger, RLS policies, and `9` transactional RPCs) and saved matching files under `supabase/migrations/`.
-  - [x] Seeded `frog_dev` via `supabase/seed.sql` (Gauthier store, draft v1 loyalty rules, 3 rewards, 37 priced CEO menu items, 7 draft unpriced/TBC items, 5 modifiers, 3 `[DEMO]` draft workshops).
-  - [x] Passed **27/27 pgTAP database tests** (`supabase/tests/database/01_frog_mvp.test.sql`) and verified Supabase Security & Performance Advisors (`0` unindexed FKs, `0` RLS initplan/multiple-policy warnings, `0` unguarded tables).
-  - [x] Generated `lib/supabase/database.types.ts`, wired typed Supabase browser/server clients, and verified `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
+- [x] **Phase 02 — Project Setup:** Git initialized on `main`, pushed to `https://github.com/bamba-ops/frog.git`, Next.js `16.4.6` + Supabase starter scaffolded at root.
+- [x] **Phase 03 — Database Architecture:** Created `docs/DATABASE_SCHEMA.md`, `docs/ERD.md`, `docs/BUSINESS_RULES.md`, and `docs/SECURITY.md`.
+- [x] **Phase 04 — Database Implementation:** Deployed 3 SQL migrations (23 MVP tables, RLS, 9 RPCs), seeded `frog_dev`, passed **27/27 pgTAP tests**, verified Supabase Advisors, generated `lib/supabase/database.types.ts`, and pushed commit `3db3aca`.
+- [x] **Phase 05 — Design System:** Extracted lossless Logo A assets (`public/brand/`, favicons, PWA icons, `<FrogLogo />`), configured FROG + Stitch `v2.1` tokens, installed & themed `shadcn/ui`, configured `next-intl` (FR/EN + RTL ready) & MAD/Casablanca helpers, and built 4 shared responsive layout shells.
+- [x] **Phase 06 — Landing Page:**
+  - [x] Implemented full responsive `/` landing page (`features/landing/hero-section.tsx`, `marquee-strip.tsx`, `story-section.tsx`, `pillars-section.tsx`, `loyalty-preview-section.tsx`, `archive-teaser-section.tsx`, `final-cta-section.tsx`) with full FR & EN copy (`messages/fr.json`, `messages/en.json`), SEO/OpenGraph metadata, and `/register` + `/login` routes.
+  - [x] Enforced zero fabricated reviews, opening hours, addresses, unapproved tiers, or unpriced menu items; concept visuals explicitly labeled.
+  - [x] Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (6/6), `pnpm build` (19/19 routes), and Chrome full-page visual checks at Desktop (`1440×900`) and Mobile (`390×844`) with zero console errors.
 
 ---
 
 ## Next Step
 
-- Await user approval on the **Phase 05 — Design System** plan (copy original Logo A to `public/brand/`, configure FROG brand & Stitch `v2.1` neo-brutalist tokens in Tailwind, install/customize core `shadcn/ui` components via `shadcn` MCP, set up `next-intl` FR/EN foundation + MAD/Casablanca helpers, and build shared Public/Member/Staff/Admin layout shells).
+- Await user approval on the **Phase 07 — Authentication & Membership** plan (Stitch `/register` split-screen + `/login` + email verification & password reset + **Google / Apple / Facebook** OAuth per `D012` + server-side role helpers + Member Home `/club`, Profile `/club/profile`, and Digital Membership QR Card `/club/card` using `qrcode` with rotating opaque tokens from `issue_member_qr_token()`).

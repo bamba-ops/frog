@@ -1,0 +1,198 @@
+{
+  "brand": {
+    "name": "FROG Coffee Club",
+    "location": "Gauthier · Casablanca",
+    "slogan": "Low Energy. High Standards.",
+    "subSlogan": "Ribbit. Whatever."
+  },
+  "nav": {
+    "story": "Notre Histoire",
+    "club": "Le Club",
+    "menu": "Menu",
+    "events": "Ateliers",
+    "merch": "Merch",
+    "joinClub": "Rejoindre le Club",
+    "login": "Connexion",
+    "memberHome": "Accueil",
+    "wallet": "Wallet",
+    "card": "Carte QR",
+    "staffDesk": "Comptoir Staff",
+    "admin": "Administration",
+    "openMenu": "Ouvrir le menu"
+  },
+  "footer": {
+    "tagline": "Café de spécialité, vinyles & club créatif fondé au Maroc. Gauthier, Casablanca.",
+    "navigation": "Navigation",
+    "club": "Espace Membre",
+    "legal": "Confidentialité & CNDP",
+    "rights": "FROG Coffee Club · Gauthier, Casablanca."
+  },
+  "locale": {
+    "switchLabel": "Langue",
+    "fr": "FR",
+    "en": "EN"
+  },
+  "landing": {
+    "hero": {
+      "chapter": "Chapitre Original",
+      "locationBadge": "Gauthier · Casablanca",
+      "titleStart": "Deux Marocains. Deux villes.",
+      "titleAccent": "Un club de café local.",
+      "subtitle": "Design parisien. Culture café new-yorkaise. Racines marocaines. Bienvenue chez FROG, votre nouveau repaire à Casablanca.",
+      "ctaPrimary": "Rejoindre le Club",
+      "ctaSecondary": "Découvrir notre histoire",
+      "stat1Title": "100%",
+      "stat1Sub": "Indépendant & Local",
+      "stat2Title": "Vinyle",
+      "stat2Sub": "Son analogique & bois chaud",
+      "stat3Title": "Gauthier",
+      "stat3Sub": "Casablanca, Maroc",
+      "conceptBadge": "Visuel Concept · Gauthier",
+      "conceptCaptionTitle": "Chaleur analogique & café de spécialité",
+      "conceptCaptionSub": "Un espace pensé autour du bois, des vinyles et du temps long."
+    },
+    "marquee": {
+      "item1": "PISTACHIO FROG · 45 DH",
+      "item2": "STRAWBERRY MATCHA · 44 DH",
+      "item3": "BANANA BREAD MAISON · 24 DH",
+      "item4": "ATELIERS & SESSIONS VINYLES",
+      "item5": "FONDÉ AU MAROC · GAUTHIER"
+    },
+    "story": {
+      "eyebrow": "Chapitre 01 // Origines & Valeurs",
+      "title": "De Paris & New York. Pensé pour Casablanca.",
+      "p1": "Un architecte marocain venu de Paris. Un expert café marocain venu de New York. Deux univers différents, une idée commune : créer un coffee shop où l'on se sent comme chez soi.",
+      "p2": "C'est ainsi qu'est né FROG. Ancré à Casablanca, inspiré par le monde, et imaginé pour célébrer la créativité et l'énergie de notre ville.",
+      "quote": "Parce que les meilleures choses n'ont pas besoin de venir d'ailleurs. Parfois, elles sont juste là.",
+      "pill1": "Fondé au Maroc",
+      "pill2": "Ancré localement",
+      "pill3": "Support Local",
+      "manifestoLabel": "Manifeste",
+      "manifestoQuote": "« Low Energy. High Standards. »",
+      "craftLabel": "Esprit du lieu",
+      "craftTitle": "Bois chaud, vinyles & précision",
+      "craftBody": "Du design architectural au réglage de chaque extraction, rien n'est laissé au hasard — sans jamais se prendre trop au sérieux."
+    },
+    "pillars": {
+      "eyebrow": "Communauté & Expériences",
+      "title": "Venez pour le café. Restez pour le club.",
+      "subtitle": "Bien plus qu'un comptoir espresso : un lieu de vie créatif à Gauthier où le café de spécialité rencontre la musique et les ateliers.",
+      "items": [
+        {
+          "num": "01",
+          "tag": "Récompenses",
+          "title": "Cumulez des Frog Points",
+          "body": "Gagnez des points à chaque achat vérifié au comptoir et transformez-les en réductions café, food et merch.",
+          "meta": "Pass QR Digital"
+        },
+        {
+          "num": "02",
+          "tag": "Ateliers",
+          "title": "Rejoignez les Workshops",
+          "body": "Sessions matcha, céramique, dégustations et soirées vinyles en petit comité avec réservation en un clic.",
+          "meta": "Places limitées"
+        },
+        {
+          "num": "03",
+          "tag": "Merch",
+          "title": "Portez FROG",
+          "body": "Pièces streetwear, tote bags, stickers à collectionner et objets du club avec avantages membres en boutique.",
+          "meta": "Éditions Club"
+        },
+        {
+          "num": "04",
+          "tag": "Communauté",
+          "title": "Trouvez votre tribu",
+          "body": "Architectes, créatifs, diggers de vinyles et amateurs de bon café réunis sous le même toit à Gauthier.",
+          "meta": "Gauthier HQ"
+        }
+      ]
+    },
+    "loyalty": {
+      "eyebrow": "Protocole Fidélité FROG",
+      "title": "Votre place dans le pond.",
+      "subtitle": "Des règles simples, transparentes et sans chichis. Un pass QR dans votre navigateur, zéro carte en papier.",
+      "cta": "Devenir Membre",
+      "steps": [
+        {
+          "badge": "01 · Cumul",
+          "title": "1 point par 10 DH dépensés",
+          "body": "Les dirhams restants sous 10 DH ne sont jamais perdus : ils sont automatiquement reportés sur votre prochaine visite."
+        },
+        {
+          "badge": "02 · Réductions",
+          "title": "Café, Food & Merch",
+          "body": "20 pts → 10 DH offerts (dès 35 DH) · 40 pts → 20 DH offerts (dès 70 DH) · 60 pts → 30 DH sur le merch (dès 150 DH)."
+        },
+        {
+          "badge": "03 · Gratuit",
+          "title": "Inscription gratuite en 30 secondes",
+          "body": "Accédez immédiatement à votre carte QR membre sécurisée et suivez votre solde en temps réel."
+        }
+      ],
+      "cardHeader": "FROG WALLET",
+      "cardStatus": "APERÇU PASS",
+      "cardSubtitle": "PASS MEMBRE · GAUTHIER",
+      "cardBalanceLabel": "EXEMPLE DE CUMUL",
+      "cardBalanceValue": "45 DH → 4 PTS",
+      "cardCarryNote": "+ 5 DH reportés sur la visite suivante",
+      "cardScanLabel": "PRÉSENTER AU COMPTOIR",
+      "cardFootnote": "Modèle fidélité proposé · configurable par FROG"
+    },
+    "archive": {
+      "eyebrow": "Les Incontournables",
+      "title": "Good Coffee. Bad Attitude.",
+      "subtitle": "Low Energy. High Standards.",
+      "menuLink": "Voir tout le menu",
+      "conceptTag": "Aperçu Concept",
+      "items": [
+        {
+          "badge": "Signature FROG",
+          "title": "Pistachio Frog",
+          "desc": "Double espresso, lait, crème de pistache, pistaches concassées.",
+          "priceCentimes": 4500,
+          "href": "/menu"
+        },
+        {
+          "badge": "Matcha Bar",
+          "title": "Strawberry Matcha",
+          "desc": "Purée de fraise, lait et matcha japonais.",
+          "priceCentimes": 4400,
+          "href": "/menu"
+        },
+        {
+          "badge": "Favori Maison",
+          "title": "Banana Bread",
+          "desc": "Pâtisserie signature servie au comptoir chaque jour.",
+          "priceCentimes": 2400,
+          "href": "/menu"
+        }
+      ],
+      "teasers": [
+        {
+          "badge": "Ateliers & Vinyles",
+          "title": "Workshops & Sessions",
+          "desc": "Matcha, céramique et écoutes analogiques à Gauthier. Réservez votre place dès l'ouverture du calendrier.",
+          "cta": "Découvrir les ateliers",
+          "href": "/events"
+        },
+        {
+          "badge": "Zero Hops Given",
+          "title": "Merchandise FROG",
+          "desc": "Streetwear, stickers et objets du club avec remises membres dédiées en boutique.",
+          "cta": "Explorer le merch",
+          "href": "/merch"
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Casablanca, il reste de la place pour une grenouille de plus.",
+      "subtitle": "Rejoignez le club. Découvrez votre communauté. Soutenez le local.",
+      "ctaPrimary": "Rejoindre FROG Coffee Club",
+      "ctaLogin": "Déjà membre ? Connexion",
+      "perk1": "Pass QR instantané",
+      "perk2": "Points sur café & merch",
+      "perk3": "Accès aux ateliers"
+    }
+  }
+}

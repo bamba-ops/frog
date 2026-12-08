@@ -1,7 +1,7 @@
 # FROG Coffee Club — Development Roadmap
 
-**Last updated:** 2026-12-02  
-**Active Phase:** Phase 04 — Database Implementation (Completed — awaiting approval for Phase 05)  
+**Last updated:** 2026-12-08  
+**Active Phase:** Phase 06 — Landing Page (Completed — awaiting approval for Phase 07)  
 **Approach:** Specification-driven, database-first, one modular monolith (Next.js App Router + Supabase), shipping incrementally one phase at a time.
 
 ---
@@ -112,17 +112,17 @@
 
 ## Phase 05 — Design System
 
-**Status:** Pending  
+**Status:** Completed (Verified — awaiting approval for Phase 06)  
 **Dependencies:** Phase 02 approved  
-**Blockers:** Confirm `v2.1_*` PNGs as canonical and confirm Stitch lime accent usage (`D010`); font licenses before production.
+**Blockers:** None (`v2.1` neo-brutalist + electric lime accent confirmed; Logo A assets extracted losslessly via `sharp`).
 
 ### Tasks
-- [ ] Add approved original Logo A assets (`public/brand/` + favicons/PWA icons per `docs/BRAND_ASSETS_AND_RESPONSIVE.md`) and keep Stitch reference PNGs in `docs/design/` (never served as UI).
-- [ ] Configure brand design tokens in Tailwind CSS (Forest `#294936`, Sage `#A8B99A`, Warm Cream `#F5F0E6`, Espresso `#49372F`, Stitch `v2.1` Lime accent) and approved typography.
-- [ ] Install and customize foundational `shadcn/ui` primitives (Button, Card, Badge, Input, Form, Dialog, Sheet, Table, Tabs, Toast).
-- [ ] Build shared responsive layout shells for Public, Member (`/club`), Staff (`/staff`), and Admin (`/admin`) supporting **both Mobile (`390x844`) and Desktop (`1440x900`)** seamlessly.
-- [ ] Set up `next-intl` foundation for French/English (and future Arabic RTL readiness), MAD currency formatting, and `Africa/Casablanca` timezone helpers.
-- [ ] Verify accessibility (keyboard nav, contrast, semantic HTML) and responsive breakpoints (`320`, `390`, `768`, `1024`, `1440`) on both mobile and desktop viewports.
+- [x] Extract approved original Logo A assets without redrawing (`public/brand/frog-logo-stacked.png`, `public/brand/frog-icon-head.png`, `app/icon.png`, `app/apple-icon.png`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `app/manifest.ts`) and create `<FrogLogo />`.
+- [x] Configure brand design tokens in Tailwind CSS & `app/globals.css` (Forest `#294936`, Sage `#A8B99A`, Warm Cream `#F5F0E6`, Paper `#FAF7F0`, Espresso `#49372F`, Stitch `v2.1` Electric Lime `#C4EA2A`, Ink `#16241B`, hard shadows) and Google Fonts (`Space Grotesk`, `Fraunces`, `Plus Jakarta Sans`, `JetBrains Mono`).
+- [x] Install and customize foundational `shadcn/ui` primitives (`button`, `card`, `badge`, `dialog`, `sheet`, `tabs`, `separator`, `sonner`, `input`, `label`, `checkbox`, `dropdown-menu`).
+- [x] Build shared responsive layout shells for Public (`PublicShell`), Member (`MemberShell` with 5-tab mobile bottom bar + desktop nav), Staff (`StaffShell`), and Admin (`AdminShell` with desktop sidebar + mobile drawer).
+- [x] Set up `next-intl` foundation (`fr`/`en` cookie switcher + `ar` RTL direction helper), integer centime MAD formatter (`formatMad`), and `Africa/Casablanca` date/time helpers (`lib/format.ts` + Vitest tests).
+- [x] Verify `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and inspect Desktop (`1440×900`) & Mobile (`390×844`) views in Chrome with zero console errors.
 
 ### Acceptance Criteria
 - Original Logo A is used unaltered; zero rasterized UI screenshots.
@@ -132,16 +132,16 @@
 
 ## Phase 06 — Landing Page
 
-**Status:** Pending  
+**Status:** Completed (Verified — awaiting approval for Phase 07)  
 **Dependencies:** Phase 05 approved; Stitch landing PNGs (mobile + desktop)  
-**Blockers:** Approved café photography (can use clearly labeled concept placeholders until supplied); final founder/opening-hours copy approval.
+**Blockers:** None for MVP preview. *(Replace clearly labeled `Concept Visual` placeholders with real café photography once supplied — `D010`.)*
 
 ### Tasks
-- [ ] Implement public landing page (`/`) matching Stitch visual reference: hero, Moroccan founder story (Paris architect + NY coffee expert in Gauthier, Casablanca), club benefits, menu/events/merch teasers, repeated `/register` CTAs, login link, and footer.
-- [ ] Ensure zero fabricated reviews, counts, partners, opening hours, or unapproved prices.
-- [ ] Configure metadata, OpenGraph, and SEO basics.
-- [ ] Perform browser screenshot comparison at `390x844` and `1440x900` against Stitch references.
-- [ ] Deploy preview build for CEO feedback.
+- [x] Implement public landing page (`/`) matching Stitch visual reference (`desktop_landing_page_frog_coffee_club.png` & `mobile_landing_page_frog_coffee_club.png`): hero, analog marquee, Moroccan founder story (Paris architect + NY coffee expert in Gauthier, Casablanca), 4 club pillars, MVP loyalty & digital pass preview, curated menu/workshops/merch teasers, repeated `/register` CTAs, `/login` link, and editorial footer (`features/landing/*`, bilingual FR/EN in `messages/fr.json` & `messages/en.json`).
+- [x] Ensure zero fabricated reviews, counts, partners, opening hours, unapproved tier thresholds, or unpriced menu items; concept visuals explicitly labeled.
+- [x] Configure SEO `metadata` and OpenGraph tags in `app/page.tsx`, plus `/register` and `/login` route aliases.
+- [x] Perform Chrome DevTools full-page visual comparison at Desktop (`1440×900`) and Mobile (`390×844`) with zero console errors and zero horizontal overflow.
+- [ ] Deploy preview build on Vercel (optional when user links Vercel project).
 
 ### Acceptance Criteria
 - Visual layout matches Stitch references on mobile and desktop with real semantic HTML.
