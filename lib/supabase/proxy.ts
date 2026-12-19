@@ -56,7 +56,7 @@ export async function updateSession(request: NextRequest) {
 
   if (!user && isProtectedPath) {
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 

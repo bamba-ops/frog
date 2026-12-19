@@ -1,7 +1,7 @@
 # FROG Coffee Club — Development Roadmap
 
 **Last updated:** 2026-12-08  
-**Active Phase:** Phase 06 — Landing Page (Completed — awaiting approval for Phase 07)  
+**Active Phase:** Phase 07 — Authentication & Membership (Completed — awaiting approval for Phase 08)  
 **Approach:** Specification-driven, database-first, one modular monolith (Next.js App Router + Supabase), shipping incrementally one phase at a time.
 
 ---
@@ -152,18 +152,18 @@
 
 ## Phase 07 — Authentication & Membership
 
-**Status:** Pending  
+**Status:** Completed (Verified — awaiting approval for Phase 08)  
 **Dependencies:** Phase 04 & Phase 05 approved  
-**Blockers:** Transactional email sender configuration (Resend/SMTP) and OAuth provider credentials (`Google`, `Apple`, `Facebook`) enabled in Supabase Dashboard (`Authentication -> Sign In / Providers`).
+**Blockers:** None for Email/Password auth & member QR pass. *(Enable Google/Facebook/Apple Client IDs in Supabase Dashboard + set `NEXT_PUBLIC_OAUTH_*=true` when ready; add Cloudflare Turnstile before public production launch.)*
 
 ### Tasks
-- [ ] Implement Supabase SSR Auth flows: Email/Password registration (`/register`), email verification, login (`/login`), password reset, and logout.
-- [ ] Implement Social OAuth login & signup with **Google**, **Apple**, and **Facebook** via native Supabase Auth (`signInWithOAuth` + PKCE `/auth/callback` `exchangeCodeForSession`), including first-login CNDP `terms_privacy` consent capture if not yet recorded.
-- [ ] Add Cloudflare Turnstile bot protection on auth forms.
-- [ ] Implement server-side authorization helpers reading `staff_roles` from trusted DB records (never user-editable metadata or OAuth provider metadata).
-- [ ] Build member home dashboard (`/club`), profile management (`/club/profile`), and digital membership card (`/club/card`) with opaque QR token (via `qrcode`, zero PII in QR payload).
-- [ ] Enforce route protection and role boundaries (unauth -> `/login`; member blocked from `/staff` and `/admin`).
-- [ ] Write unit and E2E tests for auth flows and cross-user isolation.
+- [x] Implement Supabase SSR Auth flows: Stitch split-screen registration (`/register` with separate CNDP consents logged to `public.consents`), email verification, login (`/login`), password reset, and logout (`signOutAction`).
+- [x] Implement Social OAuth login & signup hooks for **Google**, **Apple**, and **Facebook** via native Supabase Auth (`signInWithOAuth` + PKCE `/auth/callback` `exchangeCodeForSession` + open-redirect protection), gated by `NEXT_PUBLIC_OAUTH_*` flags (`D012`).
+- [ ] Add Cloudflare Turnstile bot protection on auth forms (before public production launch / Phase 14–15).
+- [x] Implement server-side authorization helpers (`lib/auth/session.ts`: `requireMember()`, `requireStaffRole()`) reading `public.staff_roles` from trusted DB records (never user-editable metadata).
+- [x] Build member home dashboard (`/club`), profile & CNDP history (`/club/profile`), and digital membership QR card (`/club/card`) calling `issue_member_qr_token()` with rotating opaque `frog_m_...` tokens via `qrcode` (zero PII in QR payload).
+- [x] Enforce route protection (`lib/supabase/proxy.ts` + `app/club/layout.tsx`: unauthenticated `/club` → `/login`).
+- [x] Write Zod/redirect unit tests (`tests/unit/auth-schemas.test.ts` — `10/10` passing) and verify `/register` & `/club` → `/login` redirect in Chrome with zero console errors.
 
 ### Acceptance Criteria
 - Customer A cannot read Customer B's profile, membership, or QR token.

@@ -1,0 +1,69 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { issueMemberQrAction } from "@/app/actions/auth";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MemberQrCard } from "@/features/member/member-qr-card";
+import { requireMember } from "@/lib/auth/session";
+
+async function MemberQrCardStream() {
+  const [{ profile, membership, loyaltyAccount }, qr] = await Promise.all([
+    requireMember(),
+    issueMemberQrAction(),
+  ]);
+
+  return (
+    <MemberQrCard
+      fullName={profile.full_name}
+      memberCode={membership.member_code}
+      pointsAvailable={loyaltyAccount.points_available}
+      initialDataUrl={qr.ok ? qr.dataUrl : null}
+      initialExpiresAt={qr.ok ? qr.expiresAt : null}
+    />
+  );
+}
+
+function QrCardSkeleton() {
+  return (
+    <div className="mx-auto max-w-md space-y-4">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-5 w-28 bg-frog-sage/40" />
+        <Skeleton className="h-5 w-40 bg-frog-sage/30" />
+      </div>
+      <div className="overflow-hidden rounded-2xl border-2 border-frog-ink bg-frog-paper shadow-frog">
+        <div className="h-20 bg-frog-forest p-4" />
+        <div className="flex items-end justify-between border-b-2 border-dashed border-frog-ink/20 p-5">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-20 bg-frog-sage/35" />
+            <Skeleton className="h-6 w-36 bg-frog-sage/40" />
+            <Skeleton className="h-5 w-28 bg-frog-sage/30" />
+          </div>
+          <Skeleton className="h-10 w-24 bg-frog-sage/40" />
+        </div>
+        <div className="flex flex-col items-center p-6">
+          <Skeleton className="h-60 w-60 rounded-xl bg-frog-sage/35" />
+          <Skeleton className="mt-4 h-8 w-52 rounded-full bg-frog-lime/50" />
+          <Skeleton className="mt-3 h-4 w-44 bg-frog-sage/30" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function MemberCardPage() {
+  return (
+    <div className="space-y-4">
+      <Link
+        href="/club"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-frog-ink hover:text-frog-forest"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Club Home
+      </Link>
+
+      <Suspense fallback={<QrCardSkeleton />}>
+        <MemberQrCardStream />
+      </Suspense>
+    </div>
+  );
+}

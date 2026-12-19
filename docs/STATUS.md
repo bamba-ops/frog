@@ -1,25 +1,23 @@
 # Project Status — FROG Coffee Club
 
 **Date:** 2026-12-08  
-**Active Phase:** Phase 06 — Landing Page (**Completed — awaiting approval for Phase 07**)
+**Active Phase:** Phase 07 — Authentication & Membership (**Completed — awaiting approval for Phase 08**)
 
 ---
 
 ## Completed & Verified
 
-- [x] **Phase 00 — Project Discovery:** Repository, toolchain, Logo A (`docs/design/clipboard.png`), and all 26 Stitch PNGs (`FROG COFFEE CLUB — The Pond · V2`) audited and inventoried.
-- [x] **Phase 01 — Technology & Integration Discovery:** Skipped per user direction — full stack, MCPs (`StitchMCP`, `chrome-devtools-mcp`, `shadcn`, `supabase`), design direction (`v2.1` + electric lime accent), and POS name (**Saphir**, deferred) recorded in `docs/decisions.md`.
-- [x] **Phase 02 — Project Setup:** Git initialized on `main`, pushed to `https://github.com/bamba-ops/frog.git`, Next.js `16.4.6` + Supabase starter scaffolded at root.
-- [x] **Phase 03 — Database Architecture:** Created `docs/DATABASE_SCHEMA.md`, `docs/ERD.md`, `docs/BUSINESS_RULES.md`, and `docs/SECURITY.md`.
-- [x] **Phase 04 — Database Implementation:** Deployed 3 SQL migrations (23 MVP tables, RLS, 9 RPCs), seeded `frog_dev`, passed **27/27 pgTAP tests**, verified Supabase Advisors, generated `lib/supabase/database.types.ts`, and pushed commit `3db3aca`.
-- [x] **Phase 05 — Design System:** Extracted lossless Logo A assets (`public/brand/`, favicons, PWA icons, `<FrogLogo />`), configured FROG + Stitch `v2.1` tokens, installed & themed `shadcn/ui`, configured `next-intl` (FR/EN + RTL ready) & MAD/Casablanca helpers, and built 4 shared responsive layout shells.
-- [x] **Phase 06 — Landing Page:**
-  - [x] Implemented full responsive `/` landing page (`features/landing/hero-section.tsx`, `marquee-strip.tsx`, `story-section.tsx`, `pillars-section.tsx`, `loyalty-preview-section.tsx`, `archive-teaser-section.tsx`, `final-cta-section.tsx`) with full FR & EN copy (`messages/fr.json`, `messages/en.json`), SEO/OpenGraph metadata, and `/register` + `/login` routes.
-  - [x] Enforced zero fabricated reviews, opening hours, addresses, unapproved tiers, or unpriced menu items; concept visuals explicitly labeled.
-  - [x] Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (6/6), `pnpm build` (19/19 routes), and Chrome full-page visual checks at Desktop (`1440×900`) and Mobile (`390×844`) with zero console errors.
+- [x] **Phase 00–04:** Discovery, Next.js + Supabase setup, Database Architecture, and Database Implementation (`23` MVP tables, RLS, `9` RPCs, `27/27` pgTAP tests, generated types on `frog_dev`).
+- [x] **Phase 05 — Design System:** Lossless Logo A assets, FROG `v2.1` tokens, `shadcn/ui`, `next-intl` (FR/EN + RTL ready), MAD/`Africa/Casablanca` formatters, and 4 responsive layout shells (`9f9a089`).
+- [x] **Phase 06 — Landing Page:** Responsive `/` landing page matching Stitch Desktop & Mobile references (`9f9a089`).
+- [x] **Phase 07 — Authentication & Membership:**
+  - [x] Installed `zod`, `react-hook-form`, `@hookform/resolvers`, `qrcode`.
+  - [x] Built Stitch split-screen `/register` (with separate CNDP Terms + optional Marketing consents logged to `public.consents`), `/login`, `/auth/callback` (PKCE + open-redirect protection), and flag-gated Google/Apple/Facebook OAuth (`D012`).
+  - [x] Built server-only RBAC helpers (`lib/auth/session.ts` reading `public.staff_roles`), `/club` dashboard, `/club/profile` (with CNDP consent history + sign out), and `/club/card` (live rotating opaque QR via `issue_member_qr_token()` + `qrcode`, zero PII).
+  - [x] Verified `pnpm lint`, `pnpm typecheck`, `pnpm test` (10/10), `pnpm build` (23/23 routes), and Chrome checks (`/register` Desktop `1440×900` + `/club` → `/login` unauth redirect, zero console errors).
 
 ---
 
 ## Next Step
 
-- Await user approval on the **Phase 07 — Authentication & Membership** plan (Stitch `/register` split-screen + `/login` + email verification & password reset + **Google / Apple / Facebook** OAuth per `D012` + server-side role helpers + Member Home `/club`, Profile `/club/profile`, and Digital Membership QR Card `/club/card` using `qrcode` with rotating opaque tokens from `issue_member_qr_token()`).
+- Await user approval on the **Phase 08 — Loyalty Engine** plan (Member Wallet & Ledger History `/club/wallet`, Rewards catalog with atomic `reserve_reward_hold()` / `release_reward_hold()` QR generation, loyalty domain calculation helpers & comprehensive Vitest unit tests for rounding, carry-forward, and category minimums).

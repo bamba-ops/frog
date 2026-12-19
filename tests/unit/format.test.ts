@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CASA_TIMEZONE,
   formatCasablancaDate,
   formatCasablancaTime,
   formatMad,
@@ -19,8 +20,19 @@ describe("MAD currency & Africa/Casablanca formatting", () => {
   });
 
   it("formats dates and times in Africa/Casablanca timezone", () => {
+    // Historical GMT (UTC+0) date in Africa/Casablanca — consistent across tzdata versions
+    expect(formatCasablancaTime("2024-03-20T10:00:00Z", "fr")).toBe("10:00");
+
+    // Delegates to IANA Africa/Casablanca (GMT / UTC+0 on updated tzdata) without assuming host TZ
     const sampleUtc = "2027-01-16T10:00:00Z";
-    expect(formatCasablancaTime(sampleUtc, "fr")).toBe("11:00");
+    const expectedFromTzdata = new Intl.DateTimeFormat("fr-MA", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: CASA_TIMEZONE,
+    }).format(new Date(sampleUtc));
+
+    expect(formatCasablancaTime(sampleUtc, "fr")).toBe(expectedFromTzdata);
     expect(formatCasablancaDate(sampleUtc, "en")).toContain("2027");
   });
 

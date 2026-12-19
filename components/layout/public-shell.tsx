@@ -6,6 +6,7 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -87,13 +88,15 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                 </SheetHeader>
                 <div className="mt-6 flex flex-col gap-3">
                   {navItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="flex min-h-11 items-center rounded-md border-2 border-transparent px-3 font-display text-base font-semibold hover:border-frog-ink hover:bg-frog-paper"
-                    >
-                      {item.label}
-                    </Link>
+                    <SheetClose asChild key={item.href}>
+                      <Link
+                        href={item.href}
+                        prefetch={false}
+                        className="flex min-h-11 items-center rounded-md border-2 border-transparent px-3 font-display text-base font-semibold hover:border-frog-ink hover:bg-frog-paper"
+                      >
+                        {item.label}
+                      </Link>
+                    </SheetClose>
                   ))}
                   <div className="my-2 border-t border-frog-ink/20" />
                   <div className="flex items-center justify-between px-1 py-1">
@@ -102,12 +105,16 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
                     </span>
                     <LocaleSwitcher />
                   </div>
-                  <Button asChild variant="outline" size="lg" className="mt-2 w-full">
-                    <Link href="/login">{tNav("login")}</Link>
-                  </Button>
-                  <Button asChild variant="lime" size="lg" className="w-full">
-                    <Link href="/register">{tNav("joinClub")} →</Link>
-                  </Button>
+                  <SheetClose asChild>
+                    <Button asChild variant="outline" size="lg" className="mt-2 w-full">
+                      <Link href="/login">{tNav("login")}</Link>
+                    </Button>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Button asChild variant="lime" size="lg" className="w-full">
+                      <Link href="/register">{tNav("joinClub")} →</Link>
+                    </Button>
+                  </SheetClose>
                 </div>
               </SheetContent>
             </Sheet>
