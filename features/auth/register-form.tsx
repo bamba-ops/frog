@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Mail, Phone, User } from "lucide-react";
-import { useLocale } from "next-intl";
-import { useForm } from "react-hook-form";
+import { ArrowRight, Eye, EyeOff, Mail, User } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { recordRegistrationConsentsAction } from "@/app/actions/auth";
+import { MoroccanPhoneInput } from "@/components/ui/moroccan-phone-input";
 import { OAuthButtons } from "@/features/auth/oauth-buttons";
 import { registerSchema, type RegisterInput } from "@/lib/auth/schemas";
+import { normalizeMoroccanPhone } from "@/lib/phone-ma";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,17 +20,20 @@ import { Label } from "@/components/ui/label";
 export function RegisterForm() {
   const router = useRouter();
   const locale = useLocale();
+  const t = useTranslations("auth.register");
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(registerSchema) as any,
+    mode: "onChange",
     defaultValues: {
       fullName: "",
       email: "",
@@ -59,12 +64,12 @@ export function RegisterForm() {
       return;
     }
 
-    // If Supabase auto-confirmed (session present immediately), save phone & CNDP consents and enter /club
     if (data.session) {
-      if (values.phone && values.phone.trim().length > 0) {
+      const normalizedPhone = normalizeMoroccanPhone(values.phone);
+      if (normalizedPhone) {
         await supabase
           .from("profiles")
-          .update({ phone: values.phone.trim() })
+          .update({ phone: normalizedPhone })
           .eq("id", data.session.user.id);
       }
 
@@ -85,16 +90,14 @@ export function RegisterForm() {
     return (
       <div className="space-y-4 rounded-xl border-2 border-frog-ink bg-frog-cream p-6 shadow-frog-sm">
         <p className="font-mono text-xs font-semibold uppercase tracking-widest text-frog-forest">
-          Check your inbox
+          {t("checkInboxEyebrow")}
         </p>
         <h2 className="font-display text-2xl font-bold text-frog-ink">
-          Verify your email to activate your FROG pass.
+          {t("checkInboxTitle")}
         </h2>
-        <p className="text-sm text-frog-espresso">
-          We sent a confirmation link to your email address. Click it to unlock your digital QR pass in Gauthier.
-        </p>
+        <p className="text-sm text-frog-espresso">{t("checkInboxBody")}</p>
         <Button asChild variant="outline" size="default">
-          <Link href="/login">Back to Sign In</Link>
+          <Link href="/login">{t("backToSignIn")}</Link>
         </Button>
       </div>
     );
@@ -104,7 +107,7 @@ export function RegisterForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <div className="space-y-1.5">
         <Label htmlFor="fullName" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
-          Full Name *
+          {t("fullNameLabel")}
         </Label>
         <div className="relative">
           <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-frog-espresso" />
@@ -112,7 +115,7 @@ export function RegisterForm() {
             id="fullName"
             type="text"
             autoComplete="name"
-            placeholder="Yassine B."
+            placeholder={t("fullNamePlaceholder")}
             className="border-2 border-frog-ink/30 bg-frog-cream pl-9 focus-visible:border-frog-forest"
             {...register("fullName")}
           />
@@ -124,7 +127,7 @@ export function RegisterForm() {
 
       <div className="space-y-1.5">
         <Label htmlFor="email" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
-          Email Address *
+          {t("emailLabel")}
         </Label>
         <div className="relative">
           <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-frog-espresso" />
@@ -132,7 +135,7 @@ export function RegisterForm() {
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="you@casablanca.ma"
+            placeholder={t("emailPlaceholder")}
             className="border-2 border-frog-ink/30 bg-frog-cream pl-9 focus-visible:border-frog-forest"
             {...register("email")}
           />
@@ -145,9 +148,9 @@ export function RegisterForm() {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="password" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
-            Passcode *
+            {t("passwordLabel")}
           </Label>
-          <span className="font-mono text-[10px] text-frog-espresso">Min. 8 characters</span>
+          <span className="font-mono text-[10px] text-frog-espresso">{t("passwordHint")}</span>
         </div>
         <div className="relative">
           <Input
@@ -161,7 +164,7 @@ export function RegisterForm() {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Hide passcode" : "Show passcode"}
+            aria-label={showPassword ? t("hidePassword") : t("showPassword")}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-frog-espresso hover:text-frog-ink"
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -175,26 +178,32 @@ export function RegisterForm() {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="phone" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
-            Mobile Number <span className="font-normal text-frog-espresso">(Optional)</span>
+            {t("phoneLabel")}{" "}
+            <span className="font-normal text-frog-espresso">{t("phoneOptional")}</span>
           </Label>
+          <span className="font-mono text-[10px] text-frog-espresso">{t("phoneHint")}</span>
         </div>
-        <div className="relative">
-          <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-frog-espresso" />
-          <Input
-            id="phone"
-            type="tel"
-            autoComplete="tel"
-            placeholder="+212 6 00 00 00 00"
-            className="border-2 border-frog-ink/30 bg-frog-cream pl-9 focus-visible:border-frog-forest"
-            {...register("phone")}
-          />
-        </div>
+        <Controller
+          control={control}
+          name="phone"
+          render={({ field }) => (
+            <MoroccanPhoneInput
+              id="phone"
+              value={field.value ?? ""}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              ref={field.ref}
+              hasError={Boolean(errors.phone)}
+            />
+          )}
+        />
         {errors.phone ? (
-          <p className="text-xs font-medium text-destructive">{errors.phone.message}</p>
+          <p role="alert" className="text-xs font-medium text-destructive">
+            {errors.phone.message}
+          </p>
         ) : null}
       </div>
 
-      {/* Separate CNDP Consents (Mandatory Terms + Optional Marketing unchecked by default) */}
       <div className="space-y-2.5 pt-1">
         <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-frog-ink">
           <input
@@ -202,9 +211,7 @@ export function RegisterForm() {
             className="mt-0.5 h-4 w-4 rounded border-2 border-frog-ink accent-frog-forest"
             {...register("acceptTerms")}
           />
-          <span>
-            I agree to the FROG Club Privacy Policy (CNDP) and Terms of Membership. *
-          </span>
+          <span>{t("termsLabel")}</span>
         </label>
         {errors.acceptTerms ? (
           <p className="text-xs font-medium text-destructive">{errors.acceptTerms.message}</p>
@@ -216,9 +223,7 @@ export function RegisterForm() {
             className="mt-0.5 h-4 w-4 rounded border-2 border-frog-ink accent-frog-forest"
             {...register("marketingEmail")}
           />
-          <span>
-            Optional: Send me email invites for FROG workshops, vinyl sessions, and seasonal drops.
-          </span>
+          <span>{t("marketingLabel")}</span>
         </label>
       </div>
 
@@ -229,7 +234,7 @@ export function RegisterForm() {
       ) : null}
 
       <Button type="submit" variant="default" size="lg" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Creating your pass..." : "Create My Membership"}
+        {isSubmitting ? t("submitting") : t("submit")}
         <ArrowRight className="h-4 w-4" />
       </Button>
 

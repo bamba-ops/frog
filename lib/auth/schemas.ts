@@ -1,4 +1,19 @@
 import { z } from "zod";
+import { validateMoroccanPhone } from "@/lib/phone-ma";
+
+const optionalMoroccanPhoneSchema = z
+  .string()
+  .trim()
+  .optional()
+  .superRefine((val, ctx) => {
+    const check = validateMoroccanPhone(val);
+    if (!check.valid) {
+      ctx.addIssue({
+        code: "custom",
+        message: check.message,
+      });
+    }
+  });
 
 export const registerSchema = z.object({
   fullName: z
@@ -9,16 +24,9 @@ export const registerSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address"),
   password: z
     .string()
-    .min(8, "Passcode must be at least 8 characters")
-    .max(128, "Passcode is too long"),
-  phone: z
-    .string()
-    .trim()
-    .optional()
-    .refine(
-      (val) => !val || (val.length >= 8 && val.length <= 24),
-      "Phone number must be between 8 and 24 characters",
-    ),
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password is too long"),
+  phone: optionalMoroccanPhoneSchema,
   acceptTerms: z.literal(true, {
     error: "You must accept the Privacy Policy and Terms",
   }),
@@ -29,25 +37,13 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address"),
-  password: z.string().min(1, "Passcode is required"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 
 export const profileUpdateSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Full name must be at least 2 characters")
-    .max(120, "Full name is too long"),
-  phone: z
-    .string()
-    .trim()
-    .optional()
-    .refine(
-      (val) => !val || (val.length >= 8 && val.length <= 24),
-      "Phone number must be between 8 and 24 characters",
-    ),
+  phone: optionalMoroccanPhoneSchema,
   preferredLocale: z.enum(["fr", "en"]),
 });
 

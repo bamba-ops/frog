@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { LOCALE_COOKIE_NAME } from "@/i18n/config";
 import { profileUpdateSchema, type ProfileUpdateInput } from "@/lib/auth/schemas";
+import { normalizeMoroccanPhone } from "@/lib/phone-ma";
 import { createClient } from "@/lib/supabase/server";
 
 const POLICY_VERSION = "2026-12-v1";
@@ -66,13 +67,13 @@ export async function updateProfileAction(input: ProfileUpdateInput) {
     return { ok: false as const, error: "Authentication required" };
   }
 
-  const { fullName, phone, preferredLocale } = parsed.data;
+  const { phone, preferredLocale } = parsed.data;
+  const normalizedPhone = normalizeMoroccanPhone(phone);
 
   const { error } = await supabase
     .from("profiles")
     .update({
-      full_name: fullName,
-      phone: phone && phone.length > 0 ? phone : null,
+      phone: normalizedPhone,
       preferred_locale: preferredLocale,
     })
     .eq("id", user.id);

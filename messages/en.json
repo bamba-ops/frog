@@ -14,6 +14,8 @@
     "joinClub": "Join the Club",
     "login": "Sign In",
     "memberHome": "Home",
+    "myClub": "My Club",
+    "profile": "Profile",
     "wallet": "Wallet",
     "card": "QR Pass",
     "staffDesk": "Staff Desk",
@@ -193,6 +195,141 @@
       "perk1": "Instant QR pass",
       "perk2": "Coffee & merch discounts",
       "perk3": "Workshop access"
+    }
+  },
+  "common": {
+    "loadingClub": "Loading FROG Club…",
+    "backToClub": "Back to Club Home",
+    "backToHome": "Home",
+    "backToFrog": "Back to FROG Coffee Club",
+    "signOut": "Sign Out"
+  },
+  "auth": {
+    "oauth": {
+      "divider": "Or continue with",
+      "error": "Unable to start social sign-in."
+    },
+    "register": {
+      "locationBadge": "● CASABLANCA — GAUTHIER",
+      "eyebrow": "Membership Intake",
+      "title": "Welcome to the Pond.",
+      "subtitle": "Create your free digital pass. Unlock member rewards, workshop bookings, and Frog Points in Gauthier, Casablanca.",
+      "fullNameLabel": "Full Name *",
+      "fullNamePlaceholder": "Yassine B.",
+      "emailLabel": "Email Address *",
+      "emailPlaceholder": "you@casablanca.ma",
+      "passwordLabel": "Password *",
+      "passwordHint": "Min. 8 characters",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "phoneLabel": "Mobile Number",
+      "phoneOptional": "(Optional · Morocco)",
+      "phoneHint": "9 digits",
+      "termsLabel": "I agree to the FROG Club Privacy Policy (CNDP) and Terms of Membership. *",
+      "marketingLabel": "Optional: Send me email invites for FROG workshops, vinyl sessions, and seasonal drops.",
+      "submit": "Create My Membership",
+      "submitting": "Creating your pass…",
+      "alreadyMember": "Already a member?",
+      "signInLink": "Sign In to Frog Wallet →",
+      "checkInboxEyebrow": "Check your inbox",
+      "checkInboxTitle": "Verify your email to activate your FROG pass.",
+      "checkInboxBody": "We sent a confirmation link to your email address. Click it to unlock your digital QR pass in Gauthier.",
+      "backToSignIn": "Back to Sign In",
+      "perksBadge": "CLUB PASS // GAUTHIER",
+      "perksTitle": "Perks & Privileges",
+      "perksSubtitle": "Not a typical punch card. Specialty coffee, analog warmth, and a creative local community.",
+      "perks": [
+        {
+          "title": "Digital QR Pass Ready",
+          "desc": "Instant rotating QR pass in your browser for fast counter scans in Gauthier."
+        },
+        {
+          "title": "1 Point / 10 DH Spent",
+          "desc": "Earn points on verified paid purchases with automatic centime carry-forward."
+        },
+        {
+          "title": "Workshops & Vinyl Sessions",
+          "desc": "Reserve seats for matcha sessions, ceramics, and analog vinyl evenings."
+        },
+        {
+          "title": "Counter Perks & Merch",
+          "desc": "Redeem 20 / 40 / 60 points for coffee, food, and FROG merch discounts."
+        }
+      ],
+      "perksLocation": "Gauthier, Casablanca, Morocco"
+    },
+    "login": {
+      "badge": "Gauthier · Member Access",
+      "title": "Welcome back.",
+      "subtitle": "Sign in to access your Frog Points and digital QR pass.",
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "you@casablanca.ma",
+      "passwordLabel": "Password",
+      "forgotPassword": "Forgot password?",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "submit": "Enter the Pond",
+      "submitting": "Signing in…",
+      "newToFrog": "New to FROG?",
+      "joinLink": "Join the Club →",
+      "callbackError": "Authentication callback failed. Please try signing in again."
+    }
+  },
+  "club": {
+    "home": {
+      "greeting": "Hey {firstName}. Still unbothered?",
+      "profileButton": "Profile",
+      "memberPass": "● MEMBER PASS · {code}",
+      "availablePoints": "Available Points",
+      "carryLabel": "Carry: {amount}",
+      "heldBadge": "{points} PTS HELD",
+      "tapForQr": "Tap for QR Pass",
+      "qrCardTitle": "Digital Member QR",
+      "qrCardDesc": "Show your rotating opaque QR code at the Gauthier counter after payment.",
+      "qrCardCta": "Open QR Pass →",
+      "walletCardTitle": "Points & Rewards",
+      "walletCardDesc": "1 pt per 10 DH net spend. Wallet ledger & redemptions activate in Phase 08.",
+      "lifetimeBadge": "Lifetime earned: {points} PTS",
+      "profileCardTitle": "Profile & CNDP Privacy",
+      "profileCardDesc": "Manage your Moroccan mobile number, language preference, and consent log.",
+      "profileCardCta": "Manage Profile →",
+      "staffActiveTitle": "Staff Role Active",
+      "staffRolesLabel": "Roles: {roles}",
+      "staffNextBadge": "Scanner opens in Phase 09"
+    },
+    "card": {
+      "liveReady": "● LIVE ID READY",
+      "opaqueBadge": "OPAQUE TOKEN · ZERO PII",
+      "passTitle": "MEMBER PASS",
+      "passLocation": "GAUTHIER · CASABLANCA",
+      "clubBadge": "CLUB",
+      "cardholder": "Cardholder",
+      "availablePool": "Available Pool",
+      "qrPlaceholder": "Tap below to issue QR",
+      "showAtCounter": "Show at counter for scans",
+      "expiresIn": "Security token expires in {mins}:{secs}",
+      "expired": "Token expired — tap below to generate a fresh code",
+      "rotate": "Rotate QR Code",
+      "rotating": "Rotating…",
+      "footerStrip": "● LOW ENERGY. HIGH STANDARDS. // GAUTHIER CLUB"
+    },
+    "profile": {
+      "title": "Member Profile",
+      "signedInAs": "Signed in as",
+      "fullNameLabel": "Full Name",
+      "fullNameLockedBadge": "Locked",
+      "fullNameLockedHint": "Your name cannot be changed here. Ask at the FROG counter if a correction is needed.",
+      "phoneLabel": "Mobile Number (Optional · Morocco)",
+      "phoneHint": "9 digits",
+      "languageLabel": "Preferred Language",
+      "save": "Save Changes",
+      "saving": "Saving…",
+      "updated": "Profile updated.",
+      "cndpTitle": "CNDP Consent History",
+      "cndpDesc": "Append-only record of your privacy and marketing preferences.",
+      "cndpEmpty": "No consent events logged yet.",
+      "granted": "Granted",
+      "declined": "Declined"
     }
   }
 }

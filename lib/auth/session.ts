@@ -22,6 +22,55 @@ export const getCurrentAuthUser = cache(async () => {
   return user;
 });
 
+export interface PublicMemberSummary {
+  firstName: string;
+  fullName: string;
+  memberCode: string;
+  pointsAvailable: number;
+}
+
+/**
+ * Lightweight, non-redirecting session check for public layouts (e.g. PublicShell navbar).
+ * Returns `null` with zero extra DB queries for anonymous visitors.
+ */
+export const getOptionalMemberSummary = cache(
+  async (): Promise<PublicMemberSummary | null> => {
+    const user = await getCurrentAuthUser();
+    if (!user) {
+      return null;
+    }
+
+    const supabase = await createClient();
+    const [profileRes, membershipRes] = await Promise.all([
+      supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+      supabase
+        .from("memberships")
+        .select("member_code, loyalty_accounts(points_available)")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
+
+    const fullName =
+      profileRes.data?.full_name?.trim() ||
+      (typeof user.user_metadata?.full_name === "string"
+        ? user.user_metadata.full_name.trim()
+        : "") ||
+      user.email?.split("@")[0] ||
+      "Member";
+
+    const firstName = fullName.split(" ")[0] || fullName;
+    const joined = membershipRes.data?.loyalty_accounts;
+    const loyalty = Array.isArray(joined) ? joined[0] : joined;
+
+    return {
+      firstName,
+      fullName,
+      memberCode: membershipRes.data?.member_code ?? "",
+      pointsAvailable: loyalty?.points_available ?? 0,
+    };
+  },
+);
+
 /**
  * Server-enforced guard for `/club` routes.
  * Fetches profile, membership + joined loyalty_accounts (single query), and staff_roles in parallel

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft, LogOut, ShieldCheck } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 import { signOutAction } from "@/app/actions/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,17 @@ import { requireMember } from "@/lib/auth/session";
 import { formatCasablancaDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
-async function ConsentHistoryList({ userId }: { userId: string }) {
-  const supabase = await createClient();
+async function ConsentHistoryList({
+  userId,
+  locale,
+}: {
+  userId: string;
+  locale: "fr" | "en";
+}) {
+  const [supabase, t] = await Promise.all([
+    createClient(),
+    getTranslations("club.profile"),
+  ]);
   const { data: consents } = await supabase
     .from("consents")
     .select("*")
@@ -21,7 +31,7 @@ async function ConsentHistoryList({ userId }: { userId: string }) {
     .limit(10);
 
   if (!consents || consents.length === 0) {
-    return <p className="text-sm text-frog-espresso">No consent events logged yet.</p>;
+    return <p className="text-sm text-frog-espresso">{t("cndpEmpty")}</p>;
   }
 
   return (
@@ -41,10 +51,10 @@ async function ConsentHistoryList({ userId }: { userId: string }) {
           </div>
           <div className="flex items-center gap-2">
             <Badge variant={c.granted ? "lime" : "secondary"}>
-              {c.granted ? "Granted" : "Declined"}
+              {c.granted ? t("granted") : t("declined")}
             </Badge>
             <span className="font-mono text-[11px] text-frog-espresso">
-              {formatCasablancaDate(c.created_at)}
+              {formatCasablancaDate(c.created_at, locale)}
             </span>
           </div>
         </li>
@@ -54,7 +64,13 @@ async function ConsentHistoryList({ userId }: { userId: string }) {
 }
 
 export default async function MemberProfilePage() {
-  const { userId, email, profile, membership } = await requireMember();
+  const [{ userId, email, profile, membership }, t, tCommon, rawLocale] = await Promise.all([
+    requireMember(),
+    getTranslations("club.profile"),
+    getTranslations("common"),
+    getLocale(),
+  ]);
+  const locale = rawLocale === "en" ? "en" : "fr";
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -64,13 +80,13 @@ export default async function MemberProfilePage() {
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-frog-ink hover:text-frog-forest"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Club Home
+          {tCommon("backToClub")}
         </Link>
 
         <form action={signOutAction}>
           <Button type="submit" variant="outline" size="sm">
             <LogOut className="h-4 w-4" />
-            Sign Out
+            {tCommon("signOut")}
           </Button>
         </form>
       </div>
@@ -78,17 +94,17 @@ export default async function MemberProfilePage() {
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>Member Profile</CardTitle>
+            <CardTitle>{t("title")}</CardTitle>
             <Badge variant="lime">{membership.member_code}</Badge>
           </div>
           <CardDescription>
-            Signed in as <span className="font-mono text-frog-ink">{email}</span>
+            {t("signedInAs")} <span className="font-mono text-frog-ink">{email}</span>
           </CardDescription>
         </CardHeader>
         <CardContent>
           <ProfileForm
+            fullName={profile.full_name}
             defaultValues={{
-              fullName: profile.full_name,
               phone: profile.phone ?? "",
               preferredLocale: profile.preferred_locale === "en" ? "en" : "fr",
             }}
@@ -100,11 +116,9 @@ export default async function MemberProfilePage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-frog-forest" />
-            CNDP Consent History
+            {t("cndpTitle")}
           </CardTitle>
-          <CardDescription>
-            Append-only record of your privacy and marketing preferences.
-          </CardDescription>
+          <CardDescription>{t("cndpDesc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense
@@ -115,7 +129,7 @@ export default async function MemberProfilePage() {
               </div>
             }
           >
-            <ConsentHistoryList userId={userId} />
+            <ConsentHistoryList userId={userId} locale={locale} />
           </Suspense>
         </CardContent>
       </Card>

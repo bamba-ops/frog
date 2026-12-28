@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { FrogLogo } from "@/components/brand/frog-logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Badge } from "@/components/ui/badge";
@@ -17,11 +18,14 @@ export default async function LoginPage({
     redirect("/club");
   }
 
-  const params = await searchParams;
+  const [params, t, tCommon] = await Promise.all([
+    searchParams,
+    getTranslations("auth.login"),
+    getTranslations("common"),
+  ]);
+
   const initialError =
-    params.error === "auth_callback_failed"
-      ? "Authentication callback failed. Please try signing in again."
-      : undefined;
+    params.error === "auth_callback_failed" ? t("callbackError") : undefined;
 
   return (
     <div className="flex min-h-screen flex-col bg-frog-cream px-4 py-6 text-frog-ink sm:px-6 lg:py-10">
@@ -31,7 +35,7 @@ export default async function LoginPage({
           className="inline-flex items-center gap-2 text-sm font-semibold text-frog-ink hover:text-frog-forest"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Home</span>
+          <span>{tCommon("backToHome")}</span>
         </Link>
         <LocaleSwitcher />
       </div>
@@ -41,25 +45,23 @@ export default async function LoginPage({
           <div className="mb-6 flex flex-col items-center text-center">
             <FrogLogo variant="stacked" size="md" priority />
             <Badge variant="lime" className="mt-4">
-              Gauthier · Member Access
+              {t("badge")}
             </Badge>
             <h1 className="mt-3 font-display text-2xl font-bold text-frog-ink sm:text-3xl">
-              Welcome back.
+              {t("title")}
             </h1>
-            <p className="mt-1 text-sm text-frog-espresso">
-              Sign in to access your Frog Points and digital QR pass.
-            </p>
+            <p className="mt-1 text-sm text-frog-espresso">{t("subtitle")}</p>
           </div>
 
           <LoginForm initialError={initialError} />
 
           <div className="mt-6 border-t border-frog-ink/15 pt-5 text-center text-sm">
-            <span className="text-frog-espresso">New to FROG? </span>
+            <span className="text-frog-espresso">{t("newToFrog")} </span>
             <Link
               href="/register"
               className="font-semibold text-frog-forest underline underline-offset-4 hover:text-frog-ink"
             >
-              Join the Club →
+              {t("joinLink")}
             </Link>
           </div>
         </div>

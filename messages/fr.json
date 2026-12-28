@@ -14,6 +14,8 @@
     "joinClub": "Rejoindre le Club",
     "login": "Connexion",
     "memberHome": "Accueil",
+    "myClub": "Mon Club",
+    "profile": "Profil",
     "wallet": "Wallet",
     "card": "Carte QR",
     "staffDesk": "Comptoir Staff",
@@ -193,6 +195,141 @@
       "perk1": "Pass QR instantané",
       "perk2": "Points sur café & merch",
       "perk3": "Accès aux ateliers"
+    }
+  },
+  "common": {
+    "loadingClub": "Chargement de FROG Club…",
+    "backToClub": "Retour à l'accueil Club",
+    "backToHome": "Accueil",
+    "backToFrog": "Retour à FROG Coffee Club",
+    "signOut": "Déconnexion"
+  },
+  "auth": {
+    "oauth": {
+      "divider": "Ou continuer avec",
+      "error": "Impossible de démarrer la connexion sociale."
+    },
+    "register": {
+      "locationBadge": "● CASABLANCA — GAUTHIER",
+      "eyebrow": "Adhésion Membre",
+      "title": "Bienvenue dans le Pond.",
+      "subtitle": "Créez votre pass digital gratuit. Débloquez vos récompenses, ateliers et Frog Points à Gauthier, Casablanca.",
+      "fullNameLabel": "Nom complet *",
+      "fullNamePlaceholder": "Yassine B.",
+      "emailLabel": "Adresse e-mail *",
+      "emailPlaceholder": "vous@casablanca.ma",
+      "passwordLabel": "Mot de passe *",
+      "passwordHint": "Min. 8 caractères",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "phoneLabel": "Numéro de téléphone",
+      "phoneOptional": "(Optionnel · Maroc)",
+      "phoneHint": "9 chiffres",
+      "termsLabel": "J'accepte la Politique de confidentialité (CNDP) et les Conditions d'adhésion FROG Club. *",
+      "marketingLabel": "Optionnel : Recevoir par e-mail les invitations aux ateliers FROG, sessions vinyles et drops.",
+      "submit": "Créer mon compte membre",
+      "submitting": "Création de votre pass…",
+      "alreadyMember": "Déjà membre ?",
+      "signInLink": "Connexion au Frog Wallet →",
+      "checkInboxEyebrow": "Vérifiez votre boîte mail",
+      "checkInboxTitle": "Confirmez votre e-mail pour activer votre pass FROG.",
+      "checkInboxBody": "Nous venons d'envoyer un lien de confirmation à votre adresse e-mail. Cliquez dessus pour accéder à votre carte QR à Gauthier.",
+      "backToSignIn": "Retour à la connexion",
+      "perksBadge": "PASS CLUB // GAUTHIER",
+      "perksTitle": "Avantages & Privilèges",
+      "perksSubtitle": "Bien plus qu'une carte à tampons. Café de spécialité, chaleur analogique et communauté créative locale.",
+      "perks": [
+        {
+          "title": "Pass QR Digital prêt",
+          "desc": "Carte QR rotative instantanée dans votre navigateur pour scanner au comptoir à Gauthier."
+        },
+        {
+          "title": "1 Point / 10 DH dépensés",
+          "desc": "Cumulez des points sur chaque achat vérifié avec report automatique des centimes."
+        },
+        {
+          "title": "Ateliers & Sessions Vinyles",
+          "desc": "Réservez vos places pour nos sessions matcha, céramique et soirées vinyles."
+        },
+        {
+          "title": "Avantages Comptoir & Merch",
+          "desc": "Échangez 20 / 40 / 60 points contre des remises café, food et merch FROG."
+        }
+      ],
+      "perksLocation": "Gauthier, Casablanca, Maroc"
+    },
+    "login": {
+      "badge": "Gauthier · Espace Membre",
+      "title": "Bon retour parmi nous.",
+      "subtitle": "Connectez-vous pour accéder à vos Frog Points et votre carte QR digitale.",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "vous@casablanca.ma",
+      "passwordLabel": "Mot de passe",
+      "forgotPassword": "Mot de passe oublié ?",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe",
+      "submit": "Entrer dans le Pond",
+      "submitting": "Connexion…",
+      "newToFrog": "Nouveau chez FROG ?",
+      "joinLink": "Rejoindre le Club →",
+      "callbackError": "La connexion a échoué. Veuillez réessayer."
+    }
+  },
+  "club": {
+    "home": {
+      "greeting": "Salut {firstName}. Toujours aussi zen ?",
+      "profileButton": "Profil",
+      "memberPass": "● PASS MEMBRE · {code}",
+      "availablePoints": "Points disponibles",
+      "carryLabel": "Report : {amount}",
+      "heldBadge": "{points} PTS RÉSERVÉS",
+      "tapForQr": "Ouvrir le Pass QR",
+      "qrCardTitle": "Carte QR Membre",
+      "qrCardDesc": "Présentez votre QR code rotatif opaque au comptoir de Gauthier après paiement.",
+      "qrCardCta": "Ouvrir mon Pass QR →",
+      "walletCardTitle": "Points & Récompenses",
+      "walletCardDesc": "1 pt par 10 DH nets dépensés. Le Wallet complet et les échanges arrivent en Phase 08.",
+      "lifetimeBadge": "Total cumulé : {points} PTS",
+      "profileCardTitle": "Profil & Confidentialité CNDP",
+      "profileCardDesc": "Modifiez votre numéro marocain, votre langue et consultez vos consentements.",
+      "profileCardCta": "Gérer mon profil →",
+      "staffActiveTitle": "Rôle Staff actif",
+      "staffRolesLabel": "Rôles : {roles}",
+      "staffNextBadge": "Scanner actif en Phase 09"
+    },
+    "card": {
+      "liveReady": "● CARTE ACTIVE",
+      "opaqueBadge": "TOKEN OPAQUE · ZÉRO PII",
+      "passTitle": "PASS MEMBRE",
+      "passLocation": "GAUTHIER · CASABLANCA",
+      "clubBadge": "CLUB",
+      "cardholder": "Titulaire",
+      "availablePool": "Solde disponible",
+      "qrPlaceholder": "Cliquez ci-dessous pour générer le QR",
+      "showAtCounter": "Présenter au comptoir",
+      "expiresIn": "Code sécurisé valide encore {mins}:{secs}",
+      "expired": "Code expiré — générez un nouveau QR ci-dessous",
+      "rotate": "Renouveler le QR Code",
+      "rotating": "Renouvellement…",
+      "footerStrip": "● LOW ENERGY. HIGH STANDARDS. // GAUTHIER CLUB"
+    },
+    "profile": {
+      "title": "Profil Membre",
+      "signedInAs": "Connecté en tant que",
+      "fullNameLabel": "Nom complet",
+      "fullNameLockedBadge": "Non modifiable",
+      "fullNameLockedHint": "Le nom ne peut pas être modifié ici. Adressez-vous au comptoir FROG si une correction est nécessaire.",
+      "phoneLabel": "Numéro de téléphone (Optionnel · Maroc)",
+      "phoneHint": "9 chiffres",
+      "languageLabel": "Langue préférée",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "updated": "Profil mis à jour.",
+      "cndpTitle": "Historique des consentements CNDP",
+      "cndpDesc": "Journal immuable de vos préférences de confidentialité et de communication.",
+      "cndpEmpty": "Aucun consentement enregistré pour le moment.",
+      "granted": "Accepté",
+      "declined": "Refusé"
     }
   }
 }

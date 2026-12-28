@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -19,6 +20,7 @@ const ENABLED_PROVIDERS: Array<{ id: OAuthProvider; label: string }> = [
 ];
 
 export function OAuthButtons({ nextPath = "/club" }: { nextPath?: string }) {
+  const t = useTranslations("auth.oauth");
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,7 +43,7 @@ export function OAuthButtons({ nextPath = "/club" }: { nextPath?: string }) {
         setLoadingProvider(null);
       }
     } catch {
-      setError("Unable to start social sign-in.");
+      setError(t("error"));
       setLoadingProvider(null);
     }
   }
@@ -51,7 +53,7 @@ export function OAuthButtons({ nextPath = "/club" }: { nextPath?: string }) {
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-frog-ink/20" />
         <span className="mx-3 shrink font-mono text-[10px] uppercase tracking-widest text-frog-espresso">
-          Or continue with
+          {t("divider")}
         </span>
         <div className="flex-grow border-t border-frog-ink/20" />
       </div>

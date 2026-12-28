@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { issueMemberQrAction } from "@/app/actions/auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MemberQrCard } from "@/features/member/member-qr-card";
@@ -50,7 +51,9 @@ function QrCardSkeleton() {
   );
 }
 
-export default function MemberCardPage() {
+export default async function MemberCardPage() {
+  const t = await getTranslations("common");
+
   return (
     <div className="space-y-4">
       <Link
@@ -58,7 +61,7 @@ export default function MemberCardPage() {
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-frog-ink hover:text-frog-forest"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Club Home
+        {t("backToClub")}
       </Link>
 
       <Suspense fallback={<QrCardSkeleton />}>

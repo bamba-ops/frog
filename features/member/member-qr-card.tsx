@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { RefreshCw, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { issueMemberQrAction } from "@/app/actions/auth";
 import { FrogLogo } from "@/components/brand/frog-logo";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ export function MemberQrCard({
   initialDataUrl,
   initialExpiresAt,
 }: MemberQrCardProps) {
+  const t = useTranslations("club.card");
   const [dataUrl, setDataUrl] = useState<string | null>(initialDataUrl);
   const [expiresAt, setExpiresAt] = useState<string | null>(initialExpiresAt);
   const [secondsLeft, setSecondsLeft] = useState<number>(300);
@@ -59,10 +61,10 @@ export function MemberQrCard({
   return (
     <div className="mx-auto max-w-md space-y-4">
       <div className="flex items-center justify-between">
-        <Badge variant="sage">● LIVE ID READY</Badge>
+        <Badge variant="sage">{t("liveReady")}</Badge>
         <Badge variant="outline">
           <ShieldCheck className="h-3 w-3 text-frog-forest" />
-          OPAQUE TOKEN · ZERO PII
+          {t("opaqueBadge")}
         </Badge>
       </div>
 
@@ -73,20 +75,20 @@ export function MemberQrCard({
           <div className="flex items-center gap-3">
             <FrogLogo variant="icon" surface="dark" size="sm" />
             <div>
-              <p className="font-display text-base font-bold leading-none">MEMBER PASS</p>
+              <p className="font-display text-base font-bold leading-none">{t("passTitle")}</p>
               <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-frog-lime">
-                GAUTHIER · CASABLANCA
+                {t("passLocation")}
               </p>
             </div>
           </div>
-          <Badge variant="lime">CLUB</Badge>
+          <Badge variant="lime">{t("clubBadge")}</Badge>
         </div>
 
         {/* Cardholder & Balance Row */}
         <div className="flex items-end justify-between gap-4 border-b-2 border-dashed border-frog-ink/25 p-5">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-espresso">
-              Cardholder
+              {t("cardholder")}
             </p>
             <p className="mt-1 font-display text-xl font-bold text-frog-ink">{fullName}</p>
             <span className="mt-1 inline-block rounded border border-frog-ink/25 bg-frog-cream px-2 py-0.5 font-mono text-xs font-semibold text-frog-forest">
@@ -96,7 +98,7 @@ export function MemberQrCard({
 
           <div className="text-right">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-espresso">
-              Available Pool
+              {t("availablePool")}
             </p>
             <p className="mt-1 font-display text-3xl font-bold leading-none text-frog-forest">
               {pointsAvailable} <span className="text-sm">PTS</span>
@@ -110,7 +112,7 @@ export function MemberQrCard({
             {dataUrl ? (
               <Image
                 src={dataUrl}
-                alt={`FROG Member QR Pass for ${memberCode}`}
+                alt={`FROG Member QR Pass — ${memberCode}`}
                 width={240}
                 height={240}
                 unoptimized
@@ -118,19 +120,19 @@ export function MemberQrCard({
               />
             ) : (
               <div className="flex h-60 w-60 items-center justify-center font-mono text-xs text-frog-espresso">
-                Tap rotate to issue QR
+                {t("qrPlaceholder")}
               </div>
             )}
           </div>
 
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-frog-ink bg-frog-lime px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-frog-ink">
-            Show at counter for scans
+            {t("showAtCounter")}
           </div>
 
           <p className="mt-3 font-mono text-xs text-frog-espresso">
             {secondsLeft > 0
-              ? `Security token expires in ${mins}:${secs}`
-              : "Token expired — tap below to generate a fresh code"}
+              ? t("expiresIn", { mins, secs })
+              : t("expired")}
           </p>
 
           {error ? (
@@ -148,13 +150,13 @@ export function MemberQrCard({
             className="mt-4"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRotating ? "animate-spin" : ""}`} />
-            {isRotating ? "Rotating..." : "Rotate QR Code"}
+            {isRotating ? t("rotating") : t("rotate")}
           </Button>
         </div>
 
         {/* Analog Tape Footer Strip */}
         <div className="border-t-2 border-frog-ink bg-frog-forest px-4 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-frog-lime">
-          ● LOW ENERGY. HIGH STANDARDS. // GAUTHIER CLUB
+          {t("footerStrip")}
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { OAuthButtons } from "@/features/auth/oauth-buttons";
@@ -15,6 +16,7 @@ import { Label } from "@/components/ui/label";
 
 export function LoginForm({ initialError }: { initialError?: string }) {
   const router = useRouter();
+  const t = useTranslations("auth.login");
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(initialError ?? null);
 
@@ -48,7 +50,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <div className="space-y-1.5">
         <Label htmlFor="email" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
-          Email Address
+          {t("emailLabel")}
         </Label>
         <div className="relative">
           <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-frog-espresso" />
@@ -56,7 +58,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="you@casablanca.ma"
+            placeholder={t("emailPlaceholder")}
             className="border-2 border-frog-ink/30 bg-frog-cream pl-9 focus-visible:border-frog-forest"
             {...register("email")}
           />
@@ -69,13 +71,13 @@ export function LoginForm({ initialError }: { initialError?: string }) {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="password" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
-            Passcode
+            {t("passwordLabel")}
           </Label>
           <Link
             href="/auth/forgot-password"
             className="font-mono text-[11px] font-medium text-frog-forest underline underline-offset-2 hover:text-frog-ink"
           >
-            Forgot passcode?
+            {t("forgotPassword")}
           </Link>
         </div>
         <div className="relative">
@@ -90,7 +92,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Hide passcode" : "Show passcode"}
+            aria-label={showPassword ? t("hidePassword") : t("showPassword")}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-frog-espresso hover:text-frog-ink"
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -108,7 +110,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
       ) : null}
 
       <Button type="submit" variant="lime" size="lg" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Signing in..." : "Enter the Pond"}
+        {isSubmitting ? t("submitting") : t("submit")}
         <ArrowRight className="h-4 w-4" />
       </Button>
 
