@@ -353,65 +353,83 @@ export async function getPublicMerchSnapshot(
     };
   }
 
-  const getClient = deps?.createClient ?? createClient;
-  const supabase = await getClient();
+  try {
+    const getClient = deps?.createClient ?? createClient;
+    const supabase = await getClient();
 
-  const [itemsRes, variantsRes, rewardsRes, rulesRes] = await Promise.all([
-    supabase
-      .from("catalog_items")
-      .select(
-        "id, category_id, slug, scope, name_fr, name_en, description_fr, description_en, price_centimes, status, is_available, is_house_signature, is_reward_eligible, tags, image_path, sort_order",
-      )
-      .eq("scope", "merch")
-      .eq("status", "published")
-      .not("price_centimes", "is", null)
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true }),
-    supabase
-      .from("catalog_variants")
-      .select(
-        "id, item_id, sku, label_fr, label_en, price_override_centimes, track_inventory, stock_quantity, is_available, sort_order",
-      )
-      .eq("is_available", true)
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true }),
-    supabase
-      .from("rewards")
-      .select("*")
-      .eq("is_active", true)
-      .contains("eligible_scopes", ["merch"])
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true }),
-    supabase
-      .from("loyalty_rule_versions")
-      .select("*")
-      .in("status", ["active", "draft"])
-      .order("version_number", { ascending: false }),
-  ]);
+    const [itemsRes, variantsRes, rewardsRes, rulesRes] = await Promise.all([
+      supabase
+        .from("catalog_items")
+        .select(
+          "id, category_id, slug, scope, name_fr, name_en, description_fr, description_en, price_centimes, status, is_available, is_house_signature, is_reward_eligible, tags, image_path, sort_order",
+        )
+        .eq("scope", "merch")
+        .eq("status", "published")
+        .not("price_centimes", "is", null)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("catalog_variants")
+        .select(
+          "id, item_id, sku, label_fr, label_en, price_override_centimes, track_inventory, stock_quantity, is_available, sort_order",
+        )
+        .eq("is_available", true)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("rewards")
+        .select("*")
+        .eq("is_active", true)
+        .contains("eligible_scopes", ["merch"])
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("loyalty_rule_versions")
+        .select("*")
+        .in("status", ["active", "draft"])
+        .order("version_number", { ascending: false }),
+    ]);
 
-  const ruleRows = rulesRes.data ?? [];
-  const activeRuleRow = ruleRows.find((row) => row.status === "active");
-  const latestDraftRuleRow = ruleRows.find((row) => row.status === "draft");
-  const resolvedRuleRow = activeRuleRow ?? latestDraftRuleRow;
-  const rule = resolvedRuleRow
-    ? mapLoyaltyRuleRow(resolvedRuleRow)
-    : DRAFT_LOYALTY_RULE_D004;
+    if (itemsRes.error) {
+      return {
+        items: [],
+        merchReward: null,
+        rule: DRAFT_LOYALTY_RULE_D004,
+      };
+    }
 
-  const rewardRow = (rewardsRes.data ?? [])[0] ?? null;
-  const merchReward = rewardRow ? mapRewardRow(rewardRow) : null;
+    const ruleRows = rulesRes.error ? [] : (rulesRes.data ?? []);
+    const activeRuleRow = ruleRows.find((row) => row.status === "active");
+    const latestDraftRuleRow = ruleRows.find((row) => row.status === "draft");
+    const resolvedRuleRow = activeRuleRow ?? latestDraftRuleRow;
+    const rule = resolvedRuleRow
+      ? mapLoyaltyRuleRow(resolvedRuleRow)
+      : DRAFT_LOYALTY_RULE_D004;
 
-  const items = filterPublicMerchItems(
-    itemsRes.data ?? [],
-    variantsRes.data ?? [],
-    merchReward,
-    rule,
-  );
+    const rewardRow = rewardsRes.error
+      ? null
+      : ((rewardsRes.data ?? [])[0] ?? null);
+    const merchReward = rewardRow ? mapRewardRow(rewardRow) : null;
 
-  return {
-    items,
-    merchReward,
-    rule,
-  };
+    const items = filterPublicMerchItems(
+      itemsRes.data ?? [],
+      variantsRes.error ? [] : (variantsRes.data ?? []),
+      merchReward,
+      rule,
+    );
+
+    return {
+      items,
+      merchReward,
+      rule,
+    };
+  } catch {
+    return {
+      items: [],
+      merchReward: null,
+      rule: DRAFT_LOYALTY_RULE_D004,
+    };
+  }
 }
 
 /**

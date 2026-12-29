@@ -215,56 +215,75 @@ export function filterPublicMenuModifiers(
   return result.sort(compareBySortOrderThenId);
 }
 
-export async function getPublicMenuSnapshot(): Promise<PublicMenuSnapshot> {
-  if (!hasEnvVars) {
+export type PublicMenuSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+export interface PublicMenuServerDeps {
+  createClient?: () => Promise<PublicMenuSupabaseClient>;
+}
+
+export async function getPublicMenuSnapshot(
+  deps?: PublicMenuServerDeps,
+): Promise<PublicMenuSnapshot> {
+  if (!hasEnvVars && !deps?.createClient) {
     return { categories: [], items: [], modifiers: [] };
   }
 
-  const supabase = await createClient();
+  try {
+    const getClient = deps?.createClient ?? createClient;
+    const supabase = await getClient();
 
-  const [categoriesRes, itemsRes, modifiersRes] = await Promise.all([
-    supabase
-      .from("catalog_categories")
-      .select("id, slug, scope, name_fr, name_en, sort_order, is_active")
-      .eq("is_active", true)
-      .in("scope", ["drink", "food"])
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true }),
-    supabase
-      .from("catalog_items")
-      .select(
-        "id, category_id, slug, scope, name_fr, name_en, description_fr, description_en, price_centimes, status, is_available, is_house_signature, is_reward_eligible, tags, image_path, sort_order",
-      )
-      .eq("status", "published")
-      .not("price_centimes", "is", null)
-      .in("scope", ["drink", "food"])
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true }),
-    supabase
-      .from("catalog_modifiers")
-      .select(
-        "id, group_code, code, name_fr, name_en, price_delta_centimes, is_active, is_draft, sort_order",
-      )
-      .eq("is_active", true)
-      .eq("is_draft", false)
-      .order("sort_order", { ascending: true })
-      .order("id", { ascending: true }),
-  ]);
+    const [categoriesRes, itemsRes, modifiersRes] = await Promise.all([
+      supabase
+        .from("catalog_categories")
+        .select("id, slug, scope, name_fr, name_en, sort_order, is_active")
+        .eq("is_active", true)
+        .in("scope", ["drink", "food"])
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("catalog_items")
+        .select(
+          "id, category_id, slug, scope, name_fr, name_en, description_fr, description_en, price_centimes, status, is_available, is_house_signature, is_reward_eligible, tags, image_path, sort_order",
+        )
+        .eq("status", "published")
+        .not("price_centimes", "is", null)
+        .in("scope", ["drink", "food"])
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+      supabase
+        .from("catalog_modifiers")
+        .select(
+          "id, group_code, code, name_fr, name_en, price_delta_centimes, is_active, is_draft, sort_order",
+        )
+        .eq("is_active", true)
+        .eq("is_draft", false)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: true }),
+    ]);
 
-  const candidateItems = filterPublicMenuItems(itemsRes.data ?? []);
-  const categories = filterPublicMenuCategories(
-    categoriesRes.data ?? [],
-    candidateItems,
-  );
-  const activeCategoryIds = new Set<number>(categories.map((cat) => cat.id));
-  const items = candidateItems.filter((item) =>
-    activeCategoryIds.has(item.categoryId),
-  );
-  const modifiers = filterPublicMenuModifiers(modifiersRes.data ?? []);
+    if (categoriesRes.error || itemsRes.error) {
+      return { categories: [], items: [], modifiers: [] };
+    }
 
-  return {
-    categories,
-    items,
-    modifiers,
-  };
+    const candidateItems = filterPublicMenuItems(itemsRes.data ?? []);
+    const categories = filterPublicMenuCategories(
+      categoriesRes.data ?? [],
+      candidateItems,
+    );
+    const activeCategoryIds = new Set<number>(categories.map((cat) => cat.id));
+    const items = candidateItems.filter((item) =>
+      activeCategoryIds.has(item.categoryId),
+    );
+    const modifiers = modifiersRes.error
+      ? []
+      : filterPublicMenuModifiers(modifiersRes.data ?? []);
+
+    return {
+      categories,
+      items,
+      modifiers,
+    };
+  } catch {
+    return { categories: [], items: [], modifiers: [] };
+  }
 }

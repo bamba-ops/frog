@@ -288,7 +288,7 @@ export function filterPublishedEvents(
 
 /**
  * Loads publicly visible events (`status === "published"` only), ordered by `starts_at ASC`.
- * Returns `[]` cleanly when Supabase env vars are absent and no custom client is injected.
+ * Returns `[]` cleanly when Supabase env vars are absent, on Supabase error, or on network failure.
  */
 export async function getPublicPublishedEvents(
   deps?: EventServerDeps,
@@ -297,28 +297,33 @@ export async function getPublicPublishedEvents(
     return [];
   }
 
-  const getClient = deps?.createClient ?? createClient;
-  const supabase = await getClient();
+  try {
+    const getClient = deps?.createClient ?? createClient;
+    const supabase = await getClient();
 
-  const { data, error } = await supabase
-    .from("events")
-    .select(
-      "id, store_id, slug, title_fr, title_en, description_fr, description_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, image_path",
-    )
-    .eq("status", "published")
-    .order("starts_at", { ascending: true })
-    .order("id", { ascending: true });
+    const { data, error } = await supabase
+      .from("events")
+      .select(
+        "id, store_id, slug, title_fr, title_en, description_fr, description_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, image_path",
+      )
+      .eq("status", "published")
+      .order("starts_at", { ascending: true })
+      .order("id", { ascending: true });
 
-  if (error) {
-    throw new Error("Unable to load published events");
+    if (error) {
+      return [];
+    }
+
+    return filterPublishedEvents(data ?? []);
+  } catch {
+    return [];
   }
-
-  return filterPublishedEvents(data ?? []);
 }
 
 /**
  * Loads a single published event by slug (`status === "published"` only).
- * Returns `null` if not found, non-published, or when Supabase env vars are absent.
+ * Returns `null` if not found, non-published, when Supabase env vars are absent,
+ * or on Supabase/network failure so `/events/[slug]` renders a clean `notFound()`.
  */
 export async function getPublicEventBySlug(
   slug: string,
@@ -333,28 +338,28 @@ export async function getPublicEventBySlug(
     return null;
   }
 
-  const getClient = deps?.createClient ?? createClient;
-  const supabase = await getClient();
+  try {
+    const getClient = deps?.createClient ?? createClient;
+    const supabase = await getClient();
 
-  const { data, error } = await supabase
-    .from("events")
-    .select(
-      "id, store_id, slug, title_fr, title_en, description_fr, description_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, image_path",
-    )
-    .eq("slug", cleanSlug)
-    .eq("status", "published")
-    .maybeSingle();
+    const { data, error } = await supabase
+      .from("events")
+      .select(
+        "id, store_id, slug, title_fr, title_en, description_fr, description_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, image_path",
+      )
+      .eq("slug", cleanSlug)
+      .eq("status", "published")
+      .maybeSingle();
 
-  if (error) {
-    throw new Error("Unable to load published event");
-  }
+    if (error || !data) {
+      return null;
+    }
 
-  if (!data) {
+    const filtered = filterPublishedEvents([data]);
+    return filtered[0] ?? null;
+  } catch {
     return null;
   }
-
-  const filtered = filterPublishedEvents([data]);
-  return filtered[0] ?? null;
 }
 
 /**
