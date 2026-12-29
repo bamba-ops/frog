@@ -105,10 +105,13 @@ export default async function ClubHomePage() {
             </CardTitle>
             <CardDescription>{t("walletCardDesc")}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             <Badge variant="sage">
               {t("lifetimeBadge", { points: loyaltyAccount.lifetime_points_earned })}
             </Badge>
+            <Button asChild variant="lime" size="sm" className="w-full">
+              <Link href="/club/wallet">{t("walletCardCta")}</Link>
+            </Button>
           </CardContent>
         </Card>
 
