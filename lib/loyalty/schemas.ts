@@ -64,3 +64,64 @@ export const releaseRewardHoldInputSchema = z.object({
 });
 
 export type ReleaseRewardHoldInput = z.infer<typeof releaseRewardHoldInputSchema>;
+
+export const saleSourceSchema = z.enum(["staff_manual", "saphir_pos"]);
+
+export type SaleSource = z.infer<typeof saleSourceSchema>;
+
+export const recordVerifiedSaleInputSchema = z
+  .object({
+    storeId: z.number().int().positive(),
+    membershipId: z.number().int().positive(),
+    externalReceiptId: z
+      .string()
+      .trim()
+      .min(1, "Receipt ID is required")
+      .max(120, "Receipt ID must be at most 120 characters"),
+    eligibleCafeCentimes: z.number().int().nonnegative(),
+    eligibleMerchCentimes: z.number().int().nonnegative().default(0),
+    nonEligibleCentimes: z.number().int().nonnegative().default(0),
+    redemptionHoldId: z.number().int().positive().nullable().optional(),
+    source: saleSourceSchema.default("staff_manual"),
+    idempotencyKey: z
+      .string()
+      .trim()
+      .min(4, "Idempotency key must be at least 4 characters")
+      .max(120, "Idempotency key must be at most 120 characters"),
+  })
+  .refine(
+    (data) =>
+      data.eligibleCafeCentimes +
+        data.eligibleMerchCentimes +
+        data.nonEligibleCentimes >
+      0,
+    {
+      message: "Gross sale amount must be greater than zero",
+      path: ["eligibleCafeCentimes"],
+    },
+  );
+
+export type RecordVerifiedSaleInput = z.input<
+  typeof recordVerifiedSaleInputSchema
+>;
+
+export const processSaleRefundInputSchema = z.object({
+  saleId: z.number().int().positive(),
+  refundedCentimes: z.number().int().positive(),
+  reason: z
+    .string()
+    .trim()
+    .min(3, "Refund reason must be at least 3 characters")
+    .max(300, "Refund reason must be at most 300 characters"),
+  idempotencyKey: z
+    .string()
+    .trim()
+    .min(4, "Idempotency key must be at least 4 characters")
+    .max(120, "Idempotency key must be at most 120 characters"),
+  restoreRedeemedPoints: z.boolean().default(false),
+  externalRefundRef: z.string().trim().min(1).max(120).nullable().optional(),
+});
+
+export type ProcessSaleRefundInput = z.input<
+  typeof processSaleRefundInputSchema
+>;
