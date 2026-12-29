@@ -556,5 +556,72 @@
         "unknown": "A network or server error occurred. You can safely retry."
       }
     }
+  },
+  "menu": {
+    "header": {
+      "locationStrip": "GAUTHIER · CASABLANCA · COUNTER MENU",
+      "counterOnlyTag": "ORDER AT COUNTER",
+      "eyebrow": "Coffee Bar & Kitchen",
+      "title": "Digital Menu",
+      "subtitle": "Specialty espresso, FROG house signatures, Japanese matcha, and counter eats crafted to order in Gauthier. Prices in Moroccan Dirhams (DH)."
+    },
+    "search": {
+      "label": "Search menu items",
+      "placeholder": "Search coffee, matcha, bowls…",
+      "clear": "Clear search"
+    },
+    "filters": {
+      "groupLabel": "Filter menu by category",
+      "all": "All",
+      "signatures": "Signatures"
+    },
+    "signatures": {
+      "badge": "House Selection",
+      "title": "FROG Signatures",
+      "subtitle": "Signature pours from Gauthier",
+      "cardBadge": "House Signature"
+    },
+    "scopes": {
+      "drink": "Drinks",
+      "food": "Food"
+    },
+    "categoryCount": "{count} item(s)",
+    "availability": {
+      "available": "Available",
+      "soldOut": "Sold out at counter"
+    },
+    "pointsEligible": "Frog Points eligible",
+    "tags": {
+      "hot": "Hot",
+      "iced": "Iced",
+      "house_favorite": "House Favorite",
+      "signature": "Signature"
+    },
+    "modifiers": {
+      "eyebrow": "Barista Customizations",
+      "title": "Milk Options & Supplements",
+      "counterBadge": "AT COUNTER",
+      "milkTitle": "Milk Options",
+      "supplementsTitle": "Supplements",
+      "otherTitle": "Other Options",
+      "included": "Included"
+    },
+    "counterBanner": {
+      "badge": "GAUTHIER · CASABLANCA",
+      "title": "Order at the counter & earn Frog Points.",
+      "body": "All drinks and food are ordered and paid directly at our Gauthier counter. Show your Member QR Pass after payment to collect Frog Points on eligible purchases.",
+      "joinCta": "Join the Club",
+      "cardCta": "Open QR Pass"
+    },
+    "emptyCatalog": {
+      "badge": "MENU UPDATING",
+      "title": "The digital menu is temporarily unavailable",
+      "body": "Our published menu will appear here shortly. Ask our baristas at the Gauthier counter for today's pours and eats."
+    },
+    "emptySearch": {
+      "title": "No items match your search",
+      "body": "Try another keyword or reset your filters to browse the full published menu.",
+      "reset": "Reset filters"
+    }
   }
 }

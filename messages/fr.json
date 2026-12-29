@@ -556,5 +556,72 @@
         "unknown": "Une erreur réseau ou serveur est survenue. Vous pouvez réessayer en toute sécurité."
       }
     }
+  },
+  "menu": {
+    "header": {
+      "locationStrip": "GAUTHIER · CASABLANCA · CARTE DU COMPTOIR",
+      "counterOnlyTag": "COMMANDE AU COMPTOIR",
+      "eyebrow": "Comptoir & Bar à Café",
+      "title": "Menu Digital",
+      "subtitle": "Cafés de spécialité, signatures FROG, matcha japonais et cuisine de comptoir préparés à la demande à Gauthier. Prix en dirhams (DH)."
+    },
+    "search": {
+      "label": "Rechercher un article du menu",
+      "placeholder": "Rechercher un café, matcha, bowl…",
+      "clear": "Effacer la recherche"
+    },
+    "filters": {
+      "groupLabel": "Filtrer le menu par catégorie",
+      "all": "Tout",
+      "signatures": "Signatures"
+    },
+    "signatures": {
+      "badge": "Sélection Maison",
+      "title": "Signatures FROG",
+      "subtitle": "Recettes emblématiques de Gauthier",
+      "cardBadge": "Signature FROG"
+    },
+    "scopes": {
+      "drink": "Boissons",
+      "food": "Food"
+    },
+    "categoryCount": "{count} article(s)",
+    "availability": {
+      "available": "Disponible",
+      "soldOut": "Épuisé au comptoir"
+    },
+    "pointsEligible": "Éligible Frog Points",
+    "tags": {
+      "hot": "Chaud",
+      "iced": "Glacé",
+      "house_favorite": "Favori Maison",
+      "signature": "Signature"
+    },
+    "modifiers": {
+      "eyebrow": "Personnalisation Barista",
+      "title": "Options Lait & Suppléments",
+      "counterBadge": "AU COMPTOIR",
+      "milkTitle": "Options Lait",
+      "supplementsTitle": "Suppléments",
+      "otherTitle": "Autres options",
+      "included": "Inclus"
+    },
+    "counterBanner": {
+      "badge": "GAUTHIER · CASABLANCA",
+      "title": "Commandez au comptoir & cumulez vos Frog Points.",
+      "body": "Chaque boisson et plat est commandé et réglé directement au comptoir à Gauthier. Présentez votre Pass QR Membre après paiement pour cumuler des Frog Points sur vos achats éligibles.",
+      "joinCta": "Rejoindre le Club",
+      "cardCta": "Ouvrir mon Pass QR"
+    },
+    "emptyCatalog": {
+      "badge": "CARTE EN MISE À JOUR",
+      "title": "Le menu digital est momentanément indisponible",
+      "body": "Notre carte publiée sera affichée ici très prochainement. Demandez nos boissons et plats du jour directement au comptoir à Gauthier."
+    },
+    "emptySearch": {
+      "title": "Aucun article ne correspond à votre recherche",
+      "body": "Essayez un autre mot-clé ou réinitialisez les filtres pour parcourir toute la carte publiée.",
+      "reset": "Réinitialiser les filtres"
+    }
   }
 }
