@@ -1,7 +1,7 @@
 # Project Status — FROG Coffee Club
 
 **Date:** 2026-12-29
-**Active Phase:** Phase 11 — Events & Workshops (local on `team/frog` — Phase 10 `P10-01` & `P10-02` completed locally)
+**Active Phase:** Phase 12 — Merchandise Catalog & Showcase (local on `team/frog` — Phase 11 `P11-01A` & `P11-01B` completed locally)
 
 ---
 
@@ -28,6 +28,10 @@
 - [x] **Phase 10 — Public Catalog & Admin Catalog Backend (local on `team/frog`):**
   - [x] **P10-01:** Public Digital Menu `/menu` (`lib/catalog/public.ts`, `features/menu/public-menu-browser.tsx`, `app/menu/page.tsx`, `messages/fr.json`, `messages/en.json`, `tests/unit/public-menu.test.ts`) displaying strictly published & priced `drink`/`food` items and approved modifiers (`milk` + `+5 DH` syrup / `+10 DH` sauce), with search, category & signature filters (`aria-pressed`), availability & Frog Points indicators, counter-only notice (no online ordering/payment per `D007`), zero unpriced/draft items (`D006`), `<Suspense>` streaming, and full FR/EN parity.
   - [x] **P10-02:** Admin-only catalog management backend (`supabase/migrations/20261229020000_create_admin_catalog_rpcs.sql`, `lib/catalog/admin.ts`, `app/actions/catalog.ts`, `tests/unit/admin-catalog.test.ts`) with `SECURITY DEFINER` RPCs (`admin_upsert_catalog_category`, `admin_upsert_catalog_item`, `admin_set_catalog_item_availability`), strict `admin` RBAC + immutable `audit_events` logging, D006 guard blocking publication without a positive price in centimes, Zod v4 validation, and `/menu` + `/merch` + `/admin` path revalidation.
+- [x] **Phase 11 — Events & Workshops (local on `team/frog`):**
+  - [x] **P11-01A:** Events & Workshops backend contracts, Zod v4 schemas (`lib/events/schemas.ts`), server services (`lib/events/server.ts`) wrapping transactional RPCs (`reserve_event_spot`, `cancel_event_reservation`, `check_in_event_ticket`), opaque `frog_t_...` QR generation (zero PII, one-time issuance), pure simulated notification builder (`lib/events/notifications.ts`, zero external emails), Server Actions (`app/actions/events.ts`), and unit tests.
+  - [x] **P11-01B:** Complete Events & Workshops UIs: public `/events` (`app/events/page.tsx`) listing strictly `published` sessions with editorial empty state when `[DEMO]` drafts are unpublished (`D006`), `/events/[slug]` (`app/events/[slug]/page.tsx`, `features/events/event-reserve-card.tsx`) with atomic booking, one-time opaque QR digital ticket, and local simulated confirmation preview, member `/club/bookings` (`app/club/bookings/page.tsx`, `features/events/member-bookings-list.tsx`) with cancellation & simulated reminder preview, staff `/staff/check-in` (`app/staff/check-in/page.tsx`, `features/staff/staff-checkin-desk.tsx`) with native HTTPS camera `BarcodeDetector` QR scan + manual fallback (`frog_t_...` / `FROG-EV-...`) and explicit SQLSTATE alerts (`P0001`, `42501`, `P0002`), i18n navigation in `components/layout/staff-shell.tsx`, and strict FR/EN parity (`messages/fr.json`, `messages/en.json`).
+  - [ ] *Business rules note (`D006` / `D007`):* Real workshop schedule/prices remain pending confirmation (`D006`), payment stays free or pay-at-counter without online payment (`D007`), and confirmation/reminder notifications run strictly in local simulated mode with zero external email dispatch.
 
 > **Permanent i18n rule (Phases 08–13):** Every new UI page/component must place all user-facing copy in `messages/fr.json` and `messages/en.json` from the start (zero hardcoded UI strings).
 
@@ -35,4 +39,4 @@
 
 ## Next Step
 
-- **Phase 11 — Events & Workshops:** Build public `/events` catalog, workshop seat reservation & cancellation flows, digital ticket QR generation (`frog_t_...`), staff check-in, and full FR/EN parity respecting `D006`/`D007`.
+- **Phase 12 — Merchandise Catalog & Showcase:** Build public `/merch` showcase for published/priced merch items respecting `D006`/`D007` (zero fabricated prices, zero unapproved online checkout), member discount indicators (`D004` draft), and full FR/EN parity.
