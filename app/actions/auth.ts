@@ -21,12 +21,16 @@ export async function recordRegistrationConsentsAction(input: {
   acceptTerms: boolean;
   marketingEmail: boolean;
 }) {
+  if (input.acceptTerms !== true) {
+    return { ok: false };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user || !input.acceptTerms) {
+  if (!user) {
     return { ok: false };
   }
 
@@ -79,7 +83,10 @@ export async function updateProfileAction(input: ProfileUpdateInput) {
     .eq("id", user.id);
 
   if (error) {
-    return { ok: false as const, error: error.message };
+    return {
+      ok: false as const,
+      error: "Unable to update profile. Please try again.",
+    };
   }
 
   const cookieStore = await cookies();
@@ -117,7 +124,7 @@ export async function issueMemberQrAction(): Promise<
   if (error || !data || typeof data !== "object" || Array.isArray(data)) {
     return {
       ok: false,
-      error: error?.message ?? "Unable to generate QR token",
+      error: "Unable to generate QR token",
     };
   }
 

@@ -49,6 +49,18 @@ export const profileUpdateSchema = z.object({
 
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 
+const SCHEME_PREFIX_REGEX = /^\/?[a-zA-Z][a-zA-Z0-9+.-]*:/;
+
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Prevents open-redirect vulnerabilities in OAuth/login callbacks.
  */
@@ -56,10 +68,63 @@ export function sanitizeRedirectPath(
   rawNext: string | null | undefined,
   fallback = "/club",
 ): string {
-  if (!rawNext) return fallback;
-  const trimmed = rawNext.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+  if (!rawNext || hasControlChars(rawNext)) {
     return fallback;
   }
-  return trimmed;
+
+  const trimmed = rawNext.trim();
+  if (
+    !trimmed ||
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    trimmed.includes("\\")
+  ) {
+    return fallback;
+  }
+
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(trimmed);
+  } catch {
+    return fallback;
+  }
+
+  if (
+    hasControlChars(decoded) ||
+    decoded.startsWith("//") ||
+    decoded.startsWith("/\\") ||
+    decoded.includes("\\")
+  ) {
+    return fallback;
+  }
+
+  const decodedPath = decoded.split(/[?#]/)[0] ?? "";
+  if (
+    SCHEME_PREFIX_REGEX.test(decoded) ||
+    SCHEME_PREFIX_REGEX.test(decodedPath)
+  ) {
+    return fallback;
+  }
+
+  try {
+    const parsed = new URL(trimmed, "https://frog.local");
+    if (parsed.origin !== "https://frog.local") {
+      return fallback;
+    }
+
+    const normalized = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    if (
+      !normalized.startsWith("/") ||
+      normalized.startsWith("//") ||
+      normalized.startsWith("/\\") ||
+      normalized.includes("\\")
+    ) {
+      return fallback;
+    }
+
+    return normalized;
+  } catch {
+    return fallback;
+  }
 }
