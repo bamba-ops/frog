@@ -1,7 +1,7 @@
 # Project Status — FROG Coffee Club
 
 **Date:** 2026-12-29
-**Active Phase:** Phase 12 — Merchandise Catalog & Showcase (local on `team/frog` — Phase 11 `P11-01A` & `P11-01B` completed locally)
+**Active Phase:** Phase 13 — Administration (local on `team/frog` — Phase 12 `P12-01A` & `P12-01B` completed locally)
 
 ---
 
@@ -32,6 +32,10 @@
   - [x] **P11-01A:** Events & Workshops backend contracts, Zod v4 schemas (`lib/events/schemas.ts`), server services (`lib/events/server.ts`) wrapping transactional RPCs (`reserve_event_spot`, `cancel_event_reservation`, `check_in_event_ticket`), opaque `frog_t_...` QR generation (zero PII, one-time issuance), pure simulated notification builder (`lib/events/notifications.ts`, zero external emails), Server Actions (`app/actions/events.ts`), and unit tests.
   - [x] **P11-01B:** Complete Events & Workshops UIs: public `/events` (`app/events/page.tsx`) listing strictly `published` sessions with editorial empty state when `[DEMO]` drafts are unpublished (`D006`), `/events/[slug]` (`app/events/[slug]/page.tsx`, `features/events/event-reserve-card.tsx`) with atomic booking, one-time opaque QR digital ticket, and local simulated confirmation preview, member `/club/bookings` (`app/club/bookings/page.tsx`, `features/events/member-bookings-list.tsx`) with cancellation & simulated reminder preview, staff `/staff/check-in` (`app/staff/check-in/page.tsx`, `features/staff/staff-checkin-desk.tsx`) with native HTTPS camera `BarcodeDetector` QR scan + manual fallback (`frog_t_...` / `FROG-EV-...`) and explicit SQLSTATE alerts (`P0001`, `42501`, `P0002`), i18n navigation in `components/layout/staff-shell.tsx`, and strict FR/EN parity (`messages/fr.json`, `messages/en.json`).
   - [ ] *Business rules note (`D006` / `D007`):* Real workshop schedule/prices remain pending confirmation (`D006`), payment stays free or pay-at-counter without online payment (`D007`), and confirmation/reminder notifications run strictly in local simulated mode with zero external email dispatch.
+- [x] **Phase 12 — Merchandise Catalog & Showcase (local on `team/frog`):**
+  - [x] **P12-01A:** Merchandise backend contracts, Zod v4 schemas (`lib/merch/schemas.ts`), server services (`lib/merch/server.ts`) exposing `getPublicMerchSnapshot()` (strictly `published` & priced `merch` items, available variants, active merch reward tier, and shared loyalty eligibility evaluation) and manager/admin inventory adjustment via `adjustVariantStockForManager`, local SQL migration for `adjust_variant_stock`, Server Actions (`app/actions/merch.ts`), and unit tests.
+  - [x] **P12-01B:** Public Merchandise showcase `/merch` (`app/merch/page.tsx`, `features/merch/public-merch-catalog.tsx`) wrapped in `<PublicShell>` with `<Suspense>` streaming, `v2.1` editorial header (`D010`) with Logo A (`<FrogLogo variant="icon" size="md" />`), slogan `Zero Hops Given.`, counter-only Gauthier notice (no online cart/payment/shipping per `D007`), dynamic member merch perk banner (`pointsCost` → `discountCentimes` from `minEligibleSpendCentimes`, `Draft` badge when `isDraft`, category isolation note per `D004`), clean empty state when `[DEMO]` merch remains unpublished (`D006`), interactive variant/size selector (`aria-pressed`, `min-h-10`, stock & remaining quantity, per-variant price & member discount eligibility), and strict FR/EN parity (`messages/fr.json`, `messages/en.json`).
+  - [ ] *Business rules note (`D004` / `D006` / `D007`):* Official merch pieces, sizes, and MAD prices remain pending confirmation (`D006`), member merch discounts stay in draft configuration (`D004`), and purchase remains strictly in-store at Gauthier without online checkout or shipping (`D007`).
 
 > **Permanent i18n rule (Phases 08–13):** Every new UI page/component must place all user-facing copy in `messages/fr.json` and `messages/en.json` from the start (zero hardcoded UI strings).
 
@@ -39,4 +43,4 @@
 
 ## Next Step
 
-- **Phase 12 — Merchandise Catalog & Showcase:** Build public `/merch` showcase for published/priced merch items respecting `D006`/`D007` (zero fabricated prices, zero unapproved online checkout), member discount indicators (`D004` draft), and full FR/EN parity.
+- **Phase 13 — Administration:** Build protected `/admin` back-office (catalog, merch/inventory, events, draft loyalty rule management, audit & reconciliation views) respecting strict server-side RBAC, immutable audit ledgers, and full FR/EN parity.

@@ -796,5 +796,63 @@
         "unknown": "An unexpected error occurred. You can safely try again."
       }
     }
+  },
+  "merch": {
+    "header": {
+      "locationStrip": "GAUTHIER · CASABLANCA · MERCH SHOWCASE",
+      "inStoreOnlyBadge": "In-store purchase · Gauthier",
+      "slogan": "Zero Hops Given.",
+      "eyebrow": "FROG COFFEE CLUB · COUNTER EDITIONS",
+      "title": "FROG Merchandise",
+      "subtitle": "Published official FROG Coffee Club pieces available directly at our Gauthier counter. No online checkout or unapproved shipping.",
+      "walletCta": "My FROG Wallet",
+      "joinClubCta": "Join the Club"
+    },
+    "perkBanner": {
+      "eyebrow": "Member Merch Perk",
+      "draftBadge": "Draft",
+      "rewardSummary": "{points} pts → {discount} off from {minSpend} in-store",
+      "isolationNote": "Valid on eligible merchandise only, non-stackable with café discounts (1 reward per visit).",
+      "generalTitle": "FROG Coffee Club Perks",
+      "generalBody": "Earn Frog Points on your visits at the Gauthier counter. Dedicated member merchandise perks will appear here once officially activated.",
+      "memberBalance": "Your balance: {points} pts",
+      "openWallet": "Open my Wallet",
+      "joinFree": "Free member pass"
+    },
+    "empty": {
+      "badge": "Gauthier drop in preparation",
+      "title": "The first merch drop is coming soon to the counter",
+      "body": "Official FROG Coffee Club merchandise pieces, sizes, and MAD prices will be published here once finalized. No online pre-order or checkout is open at this time.",
+      "noteD006": "Catalog pending final confirmation of pieces, sizes, and MAD pricing (D006) — counter-only purchase at Gauthier (D007).",
+      "ctaWallet": "View my Wallet",
+      "ctaRegister": "Create my free member pass",
+      "ctaMenu": "Explore the Digital Menu"
+    },
+    "catalog": {
+      "eyebrow": "Published pieces",
+      "title": "Counter selection",
+      "pieceCount": "{count, plural, =1 {1 published piece} other {# published pieces}}"
+    },
+    "card": {
+      "signatureBadge": "FROG SIGNATURE",
+      "editionBadge": "COUNTER MERCH",
+      "inStock": "In stock",
+      "outOfStock": "Sold out",
+      "outOfStockShort": "Sold out",
+      "stockRemaining": "{count, plural, =1 {1 left} other {# left}}",
+      "memberDiscountEligibleWithAmount": "Member discount eligible ({discount})",
+      "memberDiscountEligible": "Member discount eligible",
+      "variantsLabel": "Variants / Sizes",
+      "skuLabel": "SKU · {sku}",
+      "variantsGroupLabel": "Select a variant for {name}",
+      "availableAtCounter": "Available at the FROG counter · Gauthier"
+    },
+    "counterNotice": {
+      "badge": "Counter only · Gauthier",
+      "title": "Browse and pick up pieces directly at the café",
+      "body": "All published pieces are available exclusively in-store in Gauthier, Casablanca. Show your member QR code to the barista to earn points or redeem an eligible merch perk.",
+      "cardCta": "Show my QR card",
+      "joinCta": "Join the Club for free"
+    }
   }
 }

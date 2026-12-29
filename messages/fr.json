@@ -796,5 +796,63 @@
         "unknown": "Une erreur inattendue est survenue. Vous pouvez réessayer en toute sécurité."
       }
     }
+  },
+  "merch": {
+    "header": {
+      "locationStrip": "GAUTHIER · CASABLANCA · VITRINE MERCH",
+      "inStoreOnlyBadge": "Achat en boutique · Gauthier",
+      "slogan": "Zero Hops Given.",
+      "eyebrow": "FROG COFFEE CLUB · ÉDITIONS COMPTOIR",
+      "title": "Merchandise FROG",
+      "subtitle": "Les pièces officielles FROG Coffee Club publiées et disponibles directement au comptoir à Gauthier. Zéro commande en ligne, zéro livraison non confirmée.",
+      "walletCta": "Mon Wallet FROG",
+      "joinClubCta": "Rejoindre le Club"
+    },
+    "perkBanner": {
+      "eyebrow": "Avantage Membre Merch",
+      "draftBadge": "Brouillon",
+      "rewardSummary": "{points} pts → {discount} dès {minSpend} en boutique",
+      "isolationNote": "Valable sur le merchandise éligible uniquement, non cumulable avec les remises café (1 seule récompense par passage).",
+      "generalTitle": "Programme FROG Coffee Club",
+      "generalBody": "Cumulez des Frog Points lors de vos passages au comptoir à Gauthier. Les avantages membres dédiés au merchandise seront affichés ici dès leur activation officielle.",
+      "memberBalance": "Votre solde : {points} pts",
+      "openWallet": "Ouvrir mon Wallet",
+      "joinFree": "Pass membre gratuit"
+    },
+    "empty": {
+      "badge": "Drop Gauthier en préparation",
+      "title": "Le premier drop merch arrive bientôt au comptoir",
+      "body": "Les pièces, tailles et tarifs officiels du merchandise FROG Coffee Club à Gauthier seront publiés ici dès leur confirmation finale. Aucune précommande ni paiement en ligne n'est ouvert pour le moment.",
+      "noteD006": "Catalogue en attente de validation finale des pièces, tailles et prix MAD (D006) — retrait et règlement exclusivement au comptoir Gauthier (D007).",
+      "ctaWallet": "Consulter mon Wallet",
+      "ctaRegister": "Créer mon pass membre gratuit",
+      "ctaMenu": "Explorer le Menu Digital"
+    },
+    "catalog": {
+      "eyebrow": "Pièces publiées",
+      "title": "Sélection au comptoir",
+      "pieceCount": "{count, plural, =1 {1 pièce publiée} other {# pièces publiées}}"
+    },
+    "card": {
+      "signatureBadge": "SIGNATURE FROG",
+      "editionBadge": "MERCH COMPTOIR",
+      "inStock": "En stock",
+      "outOfStock": "Rupture",
+      "outOfStockShort": "Rupture",
+      "stockRemaining": "{count, plural, =1 {1 restant} other {# restants}}",
+      "memberDiscountEligibleWithAmount": "Éligible remise membre ({discount})",
+      "memberDiscountEligible": "Éligible remise membre",
+      "variantsLabel": "Variantes / Tailles",
+      "skuLabel": "SKU · {sku}",
+      "variantsGroupLabel": "Sélectionner une variante pour {name}",
+      "availableAtCounter": "Disponible au comptoir FROG · Gauthier"
+    },
+    "counterNotice": {
+      "badge": "Comptoir uniquement · Gauthier",
+      "title": "Essayez et récupérez vos pièces directement au café",
+      "body": "Toutes les pièces publiées sont disponibles uniquement sur place à Gauthier, Casablanca. Présentez votre QR code membre au barista pour cumuler vos points ou appliquer un avantage merch éligible.",
+      "cardCta": "Afficher ma carte QR",
+      "joinCta": "Rejoindre le Club gratuitement"
+    }
   }
 }
