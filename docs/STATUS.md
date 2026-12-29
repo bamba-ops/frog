@@ -1,7 +1,7 @@
 # Project Status — FROG Coffee Club
 
 **Date:** 2026-12-29
-**Active Phase:** Phase 10 — Public Catalog & Menu / Merch / Events Foundations (**In progress locally on `team/frog` — `P10-01` done**)
+**Active Phase:** Phase 11 — Events & Workshops (local on `team/frog` — Phase 10 `P10-01` & `P10-02` completed locally)
 
 ---
 
@@ -25,8 +25,9 @@
   - [x] **P09-01A:** Staff counter server contracts, schemas (`lib/staff/schemas.ts`), integer MAD-to-centimes parser (`parseMadInputToCentimes`), server services (`lib/staff/server.ts`), Server Actions (`app/actions/staff.ts`), local SQL migration for `reconcile_manual_sale`, and unit tests.
   - [x] **P09-01B:** Complete mobile/tablet-first Staff Counter UI (`/staff/scan`, `app/staff/layout.tsx`, `app/staff/scan/page.tsx`, `features/staff/staff-scanner-desk.tsx`) protected by `requireStaffRole(["barista", "manager", "admin"])`, featuring native HTTPS camera QR scanner (`getUserMedia` + `BarcodeDetector`, zero extra npm dependencies) with manual fallback (`FROG-XXXXXX`, `frog_m_...`, `frog_r_...`), minimal zero-PII member card (`maskedPhone` only), verified sale form with idempotency key persistence across retries, active hold redemption check with Saphir POS discount reminder, indicative `calculatePointsEarn` preview, manager/admin `staff_manual` reconciliation panel (`Africa/Casablanca`), `/club` staff CTA link, and strict FR/EN parity (`messages/fr.json`, `messages/en.json`).
   - [ ] *POS integration note (`D005`):* Counter sales run in manual attested mode (`source: "staff_manual"`) pending Saphir POS API/webhook confirmation and manager end-of-day Z-report reconciliation.
-- [ ] **Phase 10 — Public Catalog & Menu / Merch / Events Foundations (local on `team/frog`):**
+- [x] **Phase 10 — Public Catalog & Admin Catalog Backend (local on `team/frog`):**
   - [x] **P10-01:** Public Digital Menu `/menu` (`lib/catalog/public.ts`, `features/menu/public-menu-browser.tsx`, `app/menu/page.tsx`, `messages/fr.json`, `messages/en.json`, `tests/unit/public-menu.test.ts`) displaying strictly published & priced `drink`/`food` items and approved modifiers (`milk` + `+5 DH` syrup / `+10 DH` sauce), with search, category & signature filters (`aria-pressed`), availability & Frog Points indicators, counter-only notice (no online ordering/payment per `D007`), zero unpriced/draft items (`D006`), `<Suspense>` streaming, and full FR/EN parity.
+  - [x] **P10-02:** Admin-only catalog management backend (`supabase/migrations/20261229020000_create_admin_catalog_rpcs.sql`, `lib/catalog/admin.ts`, `app/actions/catalog.ts`, `tests/unit/admin-catalog.test.ts`) with `SECURITY DEFINER` RPCs (`admin_upsert_catalog_category`, `admin_upsert_catalog_item`, `admin_set_catalog_item_availability`), strict `admin` RBAC + immutable `audit_events` logging, D006 guard blocking publication without a positive price in centimes, Zod v4 validation, and `/menu` + `/merch` + `/admin` path revalidation.
 
 > **Permanent i18n rule (Phases 08–13):** Every new UI page/component must place all user-facing copy in `messages/fr.json` and `messages/en.json` from the start (zero hardcoded UI strings).
 
@@ -34,4 +35,4 @@
 
 ## Next Step
 
-- **Phase 10 (suite) — Public Merch & Events Foundations:** Build public `/merch` and `/events` views respecting `D006` (no unpriced/draft public items or unconfirmed dates), workshop reservation foundations, and full FR/EN parity.
+- **Phase 11 — Events & Workshops:** Build public `/events` catalog, workshop seat reservation & cancellation flows, digital ticket QR generation (`frog_t_...`), staff check-in, and full FR/EN parity respecting `D006`/`D007`.
