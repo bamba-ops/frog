@@ -1,7 +1,7 @@
 # Project Status — FROG Coffee Club
 
 **Date:** 2026-12-29
-**Active Phase:** Phase 13 — Administration (local on `team/frog` — Phase 12 `P12-01A` & `P12-01B` completed locally)
+**Active Phase:** Phase 14 — Contrôles qualité, sécurité, tests & conformité (local on `team/frog` — Phase 13 `P13-01A` & `P13-01B` completed locally)
 
 ---
 
@@ -36,6 +36,10 @@
   - [x] **P12-01A:** Merchandise backend contracts, Zod v4 schemas (`lib/merch/schemas.ts`), server services (`lib/merch/server.ts`) exposing `getPublicMerchSnapshot()` (strictly `published` & priced `merch` items, available variants, active merch reward tier, and shared loyalty eligibility evaluation) and manager/admin inventory adjustment via `adjustVariantStockForManager`, local SQL migration for `adjust_variant_stock`, Server Actions (`app/actions/merch.ts`), and unit tests.
   - [x] **P12-01B:** Public Merchandise showcase `/merch` (`app/merch/page.tsx`, `features/merch/public-merch-catalog.tsx`) wrapped in `<PublicShell>` with `<Suspense>` streaming, `v2.1` editorial header (`D010`) with Logo A (`<FrogLogo variant="icon" size="md" />`), slogan `Zero Hops Given.`, counter-only Gauthier notice (no online cart/payment/shipping per `D007`), dynamic member merch perk banner (`pointsCost` → `discountCentimes` from `minEligibleSpendCentimes`, `Draft` badge when `isDraft`, category isolation note per `D004`), clean empty state when `[DEMO]` merch remains unpublished (`D006`), interactive variant/size selector (`aria-pressed`, `min-h-10`, stock & remaining quantity, per-variant price & member discount eligibility), and strict FR/EN parity (`messages/fr.json`, `messages/en.json`).
   - [ ] *Business rules note (`D004` / `D006` / `D007`):* Official merch pieces, sizes, and MAD prices remain pending confirmation (`D006`), member merch discounts stay in draft configuration (`D004`), and purchase remains strictly in-store at Gauthier without online checkout or shipping (`D007`).
+- [x] **Phase 13 — Admin Dashboard & Governance (local on `team/frog`):**
+  - [x] **P13-01A:** Admin backend contracts, Zod v4 schemas (`lib/admin/schemas.ts`), server services (`lib/admin/server.ts`) exposing `computeAdminOverviewKpis`, `getAdminOverviewSnapshot`, `getAdminMembersSnapshot`, `getAdminAuditSnapshot`, `getAdminEventsSnapshot`, `getAdminGovernanceSnapshot`, `setStaffRoleForAdmin`, and `exportMemberCndpDataForAdmin`, local SQL migration (`supabase/migrations/20261229050000_create_admin_governance_rpcs.sql`) with `admin_set_staff_role` (anti-lockout guard + immutable `audit_events`) and `admin_export_member_cndp_data` (Loi 09-08 export excluding `token_hash`/`ip_hash`), Server Actions (`app/actions/admin.ts`), and unit tests.
+  - [x] **P13-01B:** Complete domain-isolated `/admin` UI (`components/layout/admin-shell.tsx` migrated to `next-intl` with `aria-current="page"` and Logo A intact, `app/admin/layout.tsx` protected by `requireStaffRole(["manager", "admin"])`, `/admin` overview with 8 real ledger-backed KPIs + mandatory pre-production MFA banner + 5 domain links, `/admin/members` responsive zero-PII-leak table with masked phone & `Africa/Casablanca` dates, `/admin/catalog` + `features/admin/catalog-manager-panel.tsx` with `admin`-only protection, availability toggle & D006 price guard, `/admin/events` with full status/capacity view & `/staff/check-in` shortcut, `/admin/audit` + `features/admin/audit-reconciliation-panel.tsx` with Saphir `staff_manual` reconciliation, idempotent Manager refunds/reversals & immutable `audit_events` log, `/admin/settings` + `features/admin/governance-panel.tsx` with `staff_roles` management, read-only D004/D009 loyalty rules/rewards, local Blob CNDP JSON export & MFA reminder, and strict FR/EN parity in `messages/fr.json` & `messages/en.json`).
+  - [ ] *Governance & security note (`D004` / `D005` / `D008` / `D009`):* Draft loyalty rules remain inactive pending human approval, Saphir manual receipts require manager Z-report reconciliation, and MFA must be enabled on all `admin`/owner accounts before Phase 15 production launch.
 
 > **Permanent i18n rule (Phases 08–13):** Every new UI page/component must place all user-facing copy in `messages/fr.json` and `messages/en.json` from the start (zero hardcoded UI strings).
 
@@ -43,4 +47,4 @@
 
 ## Next Step
 
-- **Phase 13 — Administration:** Build protected `/admin` back-office (catalog, merch/inventory, events, draft loyalty rule management, audit & reconciliation views) respecting strict server-side RBAC, immutable audit ledgers, and full FR/EN parity.
+- **Phase 14 — Testing & Security (Contrôles qualité, sécurité, tests & conformité):** Execute full automated verification (Vitest, pgTAP, Playwright E2E/visual responsive checks), adversarial authorization/financial security review, PII scrubbing & CNDP Loi 09-08 compliance audit.
