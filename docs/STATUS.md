@@ -1,7 +1,7 @@
 # Project Status — FROG Coffee Club
 
 **Date:** 2026-12-29
-**Active Phase:** Phase 14 — Contrôles qualité, sécurité, tests & conformité (local on `team/frog` — Phase 13 `P13-01A` & `P13-01B` completed locally)
+**Active Phase:** Phase 14 — Testing & Security (Completed locally on team/frog — awaiting human review & pre-Phase-15 approvals; Phase 15 NOT started)
 
 ---
 
@@ -40,6 +40,23 @@
   - [x] **P13-01A:** Admin backend contracts, Zod v4 schemas (`lib/admin/schemas.ts`), server services (`lib/admin/server.ts`) exposing `computeAdminOverviewKpis`, `getAdminOverviewSnapshot`, `getAdminMembersSnapshot`, `getAdminAuditSnapshot`, `getAdminEventsSnapshot`, `getAdminGovernanceSnapshot`, `setStaffRoleForAdmin`, and `exportMemberCndpDataForAdmin`, local SQL migration (`supabase/migrations/20261229050000_create_admin_governance_rpcs.sql`) with `admin_set_staff_role` (anti-lockout guard + immutable `audit_events`) and `admin_export_member_cndp_data` (Loi 09-08 export excluding `token_hash`/`ip_hash`), Server Actions (`app/actions/admin.ts`), and unit tests.
   - [x] **P13-01B:** Complete domain-isolated `/admin` UI (`components/layout/admin-shell.tsx` migrated to `next-intl` with `aria-current="page"` and Logo A intact, `app/admin/layout.tsx` protected by `requireStaffRole(["manager", "admin"])`, `/admin` overview with 8 real ledger-backed KPIs + mandatory pre-production MFA banner + 5 domain links, `/admin/members` responsive zero-PII-leak table with masked phone & `Africa/Casablanca` dates, `/admin/catalog` + `features/admin/catalog-manager-panel.tsx` with `admin`-only protection, availability toggle & D006 price guard, `/admin/events` with full status/capacity view & `/staff/check-in` shortcut, `/admin/audit` + `features/admin/audit-reconciliation-panel.tsx` with Saphir `staff_manual` reconciliation, idempotent Manager refunds/reversals & immutable `audit_events` log, `/admin/settings` + `features/admin/governance-panel.tsx` with `staff_roles` management, read-only D004/D009 loyalty rules/rewards, local Blob CNDP JSON export & MFA reminder, and strict FR/EN parity in `messages/fr.json` & `messages/en.json`).
   - [ ] *Governance & security note (`D004` / `D005` / `D008` / `D009`):* Draft loyalty rules remain inactive pending human approval, Saphir manual receipts require manager Z-report reconciliation, and MFA must be enabled on all `admin`/owner accounts before Phase 15 production launch.
+- [x] **Phase 14 — Testing & Security (Completed & Verified locally on `team/frog`):**
+  - [x] **P14-01A (`f18041b`):** Durcissement sécurité applicative : `sanitizeRedirectPath` (`lib/auth/schemas.ts`), utilitaire de masquage PII/tokens/secrets prêt pour Sentry (`lib/security/pii-scrub.ts` — `scrubSensitiveData`, `scrubSensitiveText`), sanitisation des erreurs (`app/actions/auth.ts`), correction open-redirect + codes opaques (`/auth/confirm`), liste blanche d'erreurs (`/auth/error`), suppression de l'exposition brute de claims JWT (`/protected` → `/club`), et 12 tests adversariaux (`tests/unit/security-adversarial.test.ts` : open redirect, PII/secret scrubbing, hygiène statique zéro `service_role`, zéro `dangerouslySetInnerHTML`, zéro `user_metadata` en RBAC, zéro écriture directe client sur tables protégées).
+  - [x] **P14-01B (`ee04430`):** Suite pgTAP Phase 09–13 (`supabase/tests/database/03_admin_catalog_events_merch_security.test.sql`, 38 assertions couvrant `reconcile_manual_sale`, RPC catalogue admin, `reserve_event_spot` / `check_in_event_ticket`, `adjust_variant_stock`, `admin_set_staff_role` anti-lockout, `admin_export_member_cndp_data`) + audit statique SQL/RLS automatisé (`tests/unit/sql-rls-audit.test.ts`, 7/7 tests vérifiant les 23 tables MVP sous RLS, `>= 22` définitions `SECURITY DEFINER` avec `SET search_path = ''` et `REVOKE ... FROM public, anon`, triggers append-only `55000`, et 88 assertions pgTAP sur `01`/`02`/`03`).
+  - [x] **P14-01C (`18bfcbd`), P14-01D (`1c41db3`), P14-01E (`9838219`):**
+    - Parité i18n FR/EN automatisée (`tests/unit/i18n-parity.test.ts`, 4/4 tests : 100 % des clés, placeholders ICU, zéro chaîne vide, données synthétiques uniquement).
+    - Suite E2E/Responsive/Accessibilité Playwright (`tests/e2e/frog-mvp.spec.ts`) couvrant `320×568`, `390×844`, `768×1024`, `1440×900`, intégrité Logo A, bascule FR/EN, redirection de 14 routes protégées vers `/login`, validation client + masque `+212`, défense open-redirect (`/auth/confirm` & `/auth/error`), et landmarks clavier.
+    - Correctifs issus de l'audit : ajout des repères `<header>`/`<main>` sur `/register` et `/login` (`P14-01D`) et repli gracieux hors-ligne sur `/events`, `/events/[slug]`, `/menu`, `/merch` (`P14-01E`, `13/13` dans `tests/unit/public-fallback.test.ts`).
+  - [x] **Contrôles exécutés et validés sur l'état courant :**
+    - `pnpm lint` (`eslint .`), `pnpm typecheck` (`tsc --noEmit`), `pnpm test` (`17` fichiers / `164` tests Vitest), et `next build` isolé sans `.env` (`36/36` routes) : tous PASS.
+    - Inspection read-only des avis `frog_dev` via MCP `supabase` (`fdrcwmnfyzbiygkceigf`) : `auth_leaked_password_protection` (WARN — à activer dans Supabase Auth avant Phase 15) et 9 avis attendus `authenticated_security_definer_function_executable` (4 RPC staff protégées par `private.has_staff_role(...)` — avec durcissement de l'ordre de contrôle de `process_sale_refund` dans la migration locale `20261229000000` — et 5 RPC membre/hybrides protégées par `auth.uid()` et contrôle de propriété/adhésion).
+  - [ ] **Checklist CNDP Loi 09-08 & Gouvernance :**
+    - Couvert dans le code/schéma local : minimisation à l'inscription, consentement `marketing_email` séparé et non pré-coché dans `public.consents`, journal de consentements dans `/club/profile`, export JSON CNDP (`admin_export_member_cndp_data` excluant `token_hash`/`ip_hash` avec trace `audit_events`), QR opaques sans PII, zéro donnée réelle dans le repo/tests.
+    - **Écarts / Prérequis restants avant Phase 15 (à approuver/exécuter par l'humain) :**
+      1. Exécuter `pnpm test:e2e` sur un poste local autorisant l'écoute HTTP (`next dev` / `next start` bloqué par le sandbox).
+      2. Appliquer les 6 migrations locales `20261229000000`–`20261229050000` et exécuter les 3 suites pgTAP (`01`, `02`, `03` — 88 assertions) via `supabase test db` dans un environnement PostgreSQL.
+      3. Configurer les en-têtes HTTP de sécurité dans `next.config.ts` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP), activer Cloudflare Turnstile, installer/activer Sentry avec `scrubSensitiveData` (`lib/security/pii-scrub.ts`), activer la protection mots de passe compromis Supabase Auth + MFA `admin`/`owner`.
+      4. Décisions métier ouvertes `D004`–`D009` et formalités légales/CNDP (liste des sous-traitants, rétention, clôture/anonymisation compte) avant lancement Phase 15.
 
 > **Permanent i18n rule (Phases 08–13):** Every new UI page/component must place all user-facing copy in `messages/fr.json` and `messages/en.json` from the start (zero hardcoded UI strings).
 
@@ -47,4 +64,4 @@
 
 ## Next Step
 
-- **Phase 14 — Testing & Security (Contrôles qualité, sécurité, tests & conformité):** Execute full automated verification (Vitest, pgTAP, Playwright E2E/visual responsive checks), adversarial authorization/financial security review, PII scrubbing & CNDP Loi 09-08 compliance audit.
+- Revue humaine de `team/frog` avant fusion, exécution pgTAP + Playwright hors sandbox, et validation des prérequis métier/sécurité avant Phase 15 (`Production & Launch`). Phase 15 non démarrée.
