@@ -27,7 +27,7 @@ export default async function RegisterPage() {
   return (
     <div className="min-h-screen bg-frog-cream px-4 py-6 text-frog-ink sm:px-6 lg:py-10">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-frog-ink hover:text-frog-forest"
@@ -42,10 +42,10 @@ export default async function RegisterPage() {
             </Badge>
             <LocaleSwitcher />
           </div>
-        </div>
+        </header>
 
         <div className="grid overflow-hidden rounded-2xl border-2 border-frog-ink bg-frog-paper shadow-frog-lg lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
+          <main className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
             <div>
               <div className="mb-6 flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -80,7 +80,7 @@ export default async function RegisterPage() {
                 {t("signInLink")}
               </Link>
             </div>
-          </div>
+          </main>
 
           <aside className="flex flex-col justify-between border-t-2 border-frog-ink bg-frog-forest p-6 text-frog-cream sm:p-8 lg:border-l-2 lg:border-t-0 lg:p-10">
             <div className="space-y-6">

@@ -29,7 +29,7 @@ export default async function LoginPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-frog-cream px-4 py-6 text-frog-ink sm:px-6 lg:py-10">
-      <div className="mx-auto flex w-full max-w-md items-center justify-between">
+      <header className="mx-auto flex w-full max-w-md items-center justify-between">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-sm font-semibold text-frog-ink hover:text-frog-forest"
@@ -38,9 +38,9 @@ export default async function LoginPage({
           <span>{tCommon("backToHome")}</span>
         </Link>
         <LocaleSwitcher />
-      </div>
+      </header>
 
-      <div className="mx-auto my-auto w-full max-w-md py-8">
+      <main className="mx-auto my-auto w-full max-w-md py-8">
         <div className="rounded-2xl border-2 border-frog-ink bg-frog-paper p-6 shadow-frog-lg sm:p-8">
           <div className="mb-6 flex flex-col items-center text-center">
             <FrogLogo variant="stacked" size="md" priority />
@@ -65,7 +65,7 @@ export default async function LoginPage({
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
