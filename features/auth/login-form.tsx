@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
@@ -19,6 +19,11 @@ export function LoginForm({ initialError }: { initialError?: string }) {
   const t = useTranslations("auth.login");
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(initialError ?? null);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const {
     register,
@@ -42,12 +47,12 @@ export function LoginForm({ initialError }: { initialError?: string }) {
       return;
     }
 
-    router.push("/club");
+    router.replace("/club");
     router.refresh();
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <div className="space-y-1.5">
         <Label htmlFor="email" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
           {t("emailLabel")}
@@ -109,7 +114,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
         </div>
       ) : null}
 
-      <Button type="submit" variant="lime" size="lg" disabled={isSubmitting} className="w-full">
+      <Button type="submit" variant="lime" size="lg" disabled={isSubmitting || !isHydrated} className="w-full">
         {isSubmitting ? t("submitting") : t("submit")}
         <ArrowRight className="h-4 w-4" />
       </Button>

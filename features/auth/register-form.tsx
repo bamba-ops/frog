@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Mail, User } from "lucide-react";
@@ -24,6 +24,11 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const {
     control,
@@ -104,7 +109,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <div className="space-y-1.5">
         <Label htmlFor="fullName" className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink">
           {t("fullNameLabel")}
@@ -233,7 +238,7 @@ export function RegisterForm() {
         </div>
       ) : null}
 
-      <Button type="submit" variant="default" size="lg" disabled={isSubmitting} className="w-full">
+      <Button type="submit" variant="default" size="lg" disabled={isSubmitting || !isHydrated} className="w-full">
         {isSubmitting ? t("submitting") : t("submit")}
         <ArrowRight className="h-4 w-4" />
       </Button>
