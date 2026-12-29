@@ -1,7 +1,7 @@
 # Project Status — FROG Coffee Club
 
 **Date:** 2026-12-29
-**Active Phase:** Phase 08 — Loyalty Engine (**Completed locally on `team/frog` — ready for Phase 09**)
+**Active Phase:** Phase 09 — Staff Counter Scanner & Verified Sales Flow (**Completed locally on `team/frog` — ready for Phase 10**)
 
 ---
 
@@ -21,6 +21,10 @@
   - [x] **P08-02:** Server-only loyalty services & Server Actions (`lib/loyalty/server.ts`, `app/actions/loyalty.ts`) wrapping transactional RPCs (`reserve_reward_hold`, `release_reward_hold`, `record_verified_sale`, `process_sale_refund`), opaque `frog_r_...` QR generation (zero PII), sanitized SQLSTATE error mapping, and server unit tests.
   - [x] **P08-03:** Complete Member Wallet UI (`/club/wallet`, `features/member/wallet-dashboard.tsx`, `app/club/wallet/page.tsx`) with live DB balance, centime carry-forward, active redemption hold countdown & opaque QR display, scope-filtered rewards catalog, immutable punch ledger (`Africa/Casablanca`), `/club` Wallet CTA link, and full FR/EN parity (`messages/fr.json`, `messages/en.json`).
   - [ ] *Business rule note (`D004` / `D009`):* Loyalty earning/reward rules remain in configurable `draft` status and must not be activated in production without explicit human/CEO approval.
+- [x] **Phase 09 — Staff Counter Scanner & Verified Sales Flow (local on `team/frog`):**
+  - [x] **P09-01A:** Staff counter server contracts, schemas (`lib/staff/schemas.ts`), integer MAD-to-centimes parser (`parseMadInputToCentimes`), server services (`lib/staff/server.ts`), Server Actions (`app/actions/staff.ts`), local SQL migration for `reconcile_manual_sale`, and unit tests.
+  - [x] **P09-01B:** Complete mobile/tablet-first Staff Counter UI (`/staff/scan`, `app/staff/layout.tsx`, `app/staff/scan/page.tsx`, `features/staff/staff-scanner-desk.tsx`) protected by `requireStaffRole(["barista", "manager", "admin"])`, featuring native HTTPS camera QR scanner (`getUserMedia` + `BarcodeDetector`, zero extra npm dependencies) with manual fallback (`FROG-XXXXXX`, `frog_m_...`, `frog_r_...`), minimal zero-PII member card (`maskedPhone` only), verified sale form with idempotency key persistence across retries, active hold redemption check with Saphir POS discount reminder, indicative `calculatePointsEarn` preview, manager/admin `staff_manual` reconciliation panel (`Africa/Casablanca`), `/club` staff CTA link, and strict FR/EN parity (`messages/fr.json`, `messages/en.json`).
+  - [ ] *POS integration note (`D005`):* Counter sales run in manual attested mode (`source: "staff_manual"`) pending Saphir POS API/webhook confirmation and manager end-of-day Z-report reconciliation.
 
 > **Permanent i18n rule (Phases 08–13):** Every new UI page/component must place all user-facing copy in `messages/fr.json` and `messages/en.json` from the start (zero hardcoded UI strings).
 
@@ -28,4 +32,4 @@
 
 ## Next Step
 
-- **Phase 09 — Staff Counter Scanner & Verified Sales Flow:** Build `/staff` counter dashboard & QR scanner (`@zxing/browser`), verified sale recording (`record_verified_sale`) with optional hold consumption, manager/admin refund flow (`process_sale_refund`), and end-to-end authorization/idempotency tests.
+- **Phase 10 — Public Catalog & Menu / Merch / Events Foundations:** Build public catalog views respecting `D006` (no unpriced public items), workshop capacity & reservation foundations, and full FR/EN parity.

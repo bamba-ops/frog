@@ -145,7 +145,13 @@ export default async function ClubHomePage() {
               </p>
             </div>
           </div>
-          <Badge variant="lime">{t("staffNextBadge")}</Badge>
+          <Button asChild variant="lime" size="sm" className="min-h-10">
+            <Link href="/staff/scan">
+              <QrCode className="h-4 w-4" />
+              {t("staffOpenScanner")}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
       ) : null}
     </div>
