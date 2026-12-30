@@ -2,6 +2,10 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
+import {
+  AuthNetworkUnavailableError,
+  isAuthNetworkError,
+} from "@/lib/auth/network-error";
 
 export type StaffRoleName = "barista" | "manager" | "admin";
 
@@ -14,11 +18,38 @@ export interface MemberContext {
   staffRoles: Tables<"staff_roles">[];
 }
 
+export interface CurrentAuthUserResult {
+  user: Awaited<
+    ReturnType<Awaited<ReturnType<typeof createClient>>["auth"]["getUser"]>
+  >["data"]["user"];
+  networkError: boolean;
+}
+
+export const getCurrentAuthUserResult = cache(
+  async (): Promise<CurrentAuthUserResult> => {
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
+      if (error && isAuthNetworkError(error)) {
+        return { user: null, networkError: true };
+      }
+
+      return { user: user ?? null, networkError: false };
+    } catch (err) {
+      if (isAuthNetworkError(err)) {
+        return { user: null, networkError: true };
+      }
+      return { user: null, networkError: false };
+    }
+  },
+);
+
 export const getCurrentAuthUser = cache(async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getCurrentAuthUserResult();
   return user;
 });
 
@@ -100,26 +131,48 @@ export const getOptionalMemberSummary = cache(
  * to eliminate sequential Supabase round-trips.
  */
 export const requireMember = cache(async (): Promise<MemberContext> => {
-  const user = await getCurrentAuthUser();
+  const { user, networkError } = await getCurrentAuthUserResult();
+  if (networkError) {
+    throw new AuthNetworkUnavailableError();
+  }
   if (!user) {
     redirect("/login");
   }
 
   const supabase = await createClient();
 
-  const [profileRes, membershipRes, staffRolesRes] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).single(),
-    supabase
-      .from("memberships")
-      .select("*, loyalty_accounts(*)")
-      .eq("user_id", user.id)
-      .single(),
-    supabase
-      .from("staff_roles")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("is_active", true),
-  ]);
+  let profileRes;
+  let membershipRes;
+  let staffRolesRes;
+
+  try {
+    [profileRes, membershipRes, staffRolesRes] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", user.id).single(),
+      supabase
+        .from("memberships")
+        .select("*, loyalty_accounts(*)")
+        .eq("user_id", user.id)
+        .single(),
+      supabase
+        .from("staff_roles")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("is_active", true),
+    ]);
+  } catch (err) {
+    if (isAuthNetworkError(err)) {
+      throw new AuthNetworkUnavailableError();
+    }
+    throw err;
+  }
+
+  if (
+    isAuthNetworkError(profileRes.error) ||
+    isAuthNetworkError(membershipRes.error) ||
+    isAuthNetworkError(staffRolesRes.error)
+  ) {
+    throw new AuthNetworkUnavailableError();
+  }
 
   if (!profileRes.data || !membershipRes.data) {
     redirect("/login");

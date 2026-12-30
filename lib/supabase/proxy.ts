@@ -1,5 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  hasSupabaseAuthCookie,
+  isAuthNetworkError,
+} from "../auth/network-error";
 import { hasEnvVars } from "../utils";
 
 export async function updateSession(request: NextRequest) {
@@ -44,8 +48,20 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  let user: unknown = null;
+  let networkError = false;
+
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    user = data?.claims ?? null;
+    if (error && isAuthNetworkError(error)) {
+      networkError = true;
+    }
+  } catch (err) {
+    if (isAuthNetworkError(err)) {
+      networkError = true;
+    }
+  }
 
   const pathname = request.nextUrl.pathname;
   const isProtectedPath =
@@ -55,6 +71,11 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/protected");
 
   if (!user && isProtectedPath) {
+    if (networkError && hasSupabaseAuthCookie(request.cookies.getAll())) {
+      supabaseResponse.headers.set("x-frog-network-degraded", "1");
+      return supabaseResponse;
+    }
+
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
