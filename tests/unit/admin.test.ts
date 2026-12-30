@@ -1310,6 +1310,39 @@ describe("uploadAdminEventImageAction security checks", () => {
       expect(res1.error.code).toBe("validation");
       expect(res1.error.sqlstate).toBe("22023");
     }
+    expect(createClientMock).not.toHaveBeenCalled();
+
+    const validPngBytes = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00,
+    ]);
+    const uploadMock = vi.fn().mockResolvedValue({ data: { path: "x.png" }, error: null });
+    const getPublicUrlMock = vi.fn((name: string) => ({
+      data: {
+        publicUrl: `https://example.supabase.co/storage/v1/object/public/event-images/${name}`,
+      },
+    }));
+    const storageFromMock = vi.fn(() => ({
+      upload: uploadMock,
+      getPublicUrl: getPublicUrlMock,
+    }));
+    createClientMock.mockResolvedValueOnce({
+      storage: { from: storageFromMock },
+    });
+
+    const okFile = new File([validPngBytes], "workshop.png", {
+      type: "image/png",
+    });
+    const okForm = new FormData();
+    okForm.set("file", okFile);
+    const okRes = await uploadAdminEventImageAction(okForm);
+    expect(okRes.ok).toBe(true);
+    if (okRes.ok) {
+      expect(okRes.data.imagePath).toMatch(
+        /^https:\/\/example\.supabase\.co\/storage\/v1\/object\/public\/event-images\/[0-9a-f-]+\.png$/,
+      );
+    }
+    expect(storageFromMock).toHaveBeenCalledWith("event-images");
+    expect(uploadMock).toHaveBeenCalledTimes(1);
 
     const svgFile = new File(["<svg></svg>"], "evil.svg", {
       type: "image/svg+xml",

@@ -1,8 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { revalidatePath } from "next/cache";
 import {
   createStaffUserForAdmin,
@@ -22,8 +20,10 @@ import type {
 import { requireStaffRole } from "@/lib/auth/session";
 import type { ProcessSaleRefundInput } from "@/lib/loyalty/schemas";
 import { processSaleRefundForManager } from "@/lib/loyalty/server";
+import { createClient } from "@/lib/supabase/server";
 
 const MAX_EVENT_IMAGE_BYTES = 2 * 1024 * 1024;
+const EVENT_IMAGES_BUCKET = "event-images";
 
 function detectAllowedImageExtension(
   mimeType: string,
@@ -189,27 +189,57 @@ export async function uploadAdminEventImageAction(
   }
 
   const filename = `${randomUUID()}${extension}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "events");
 
   try {
-    await mkdir(uploadDir, { recursive: true });
-    await writeFile(path.join(uploadDir, filename), buffer);
+    const supabase = await createClient();
+    const { error: uploadError } = await supabase.storage
+      .from(EVENT_IMAGES_BUCKET)
+      .upload(filename, buffer, {
+        contentType: mimeType,
+        cacheControl: "3600",
+        upsert: false,
+      });
+
+    if (uploadError) {
+      return {
+        ok: false,
+        error: {
+          code: "unknown",
+          message: "Unable to upload event image to storage.",
+        },
+      };
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from(EVENT_IMAGES_BUCKET)
+      .getPublicUrl(filename);
+
+    const publicUrl = publicUrlData?.publicUrl?.trim() ?? "";
+    if (!publicUrl.startsWith("https://")) {
+      return {
+        ok: false,
+        error: {
+          code: "unknown",
+          message: "Unable to resolve public URL for event image.",
+        },
+      };
+    }
+
+    return {
+      ok: true,
+      data: {
+        imagePath: publicUrl,
+      },
+    };
   } catch {
     return {
       ok: false,
       error: {
         code: "unknown",
-        message: "Unable to save event image.",
+        message: "Unable to upload event image to storage.",
       },
     };
   }
-
-  return {
-    ok: true,
-    data: {
-      imagePath: `/uploads/events/${filename}`,
-    },
-  };
 }
 
 export async function createStaffUserAction(input: AdminCreateStaffUserInput) {
