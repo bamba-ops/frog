@@ -27,47 +27,70 @@ export interface PublicMemberSummary {
   fullName: string;
   memberCode: string;
   pointsAvailable: number;
+  isStaff: boolean;
+  isAdminOrManager: boolean;
 }
 
 /**
  * Lightweight, non-redirecting session check for public layouts (e.g. PublicShell navbar).
  * Returns `null` with zero extra DB queries for anonymous visitors.
+ * Gracefully returns `null` on offline/network errors so public pages never crash.
  */
 export const getOptionalMemberSummary = cache(
   async (): Promise<PublicMemberSummary | null> => {
-    const user = await getCurrentAuthUser();
-    if (!user) {
+    try {
+      const user = await getCurrentAuthUser();
+      if (!user) {
+        return null;
+      }
+
+      const supabase = await createClient();
+      const [profileRes, membershipRes, staffRolesRes] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("memberships")
+          .select("member_code, loyalty_accounts(points_available)")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("staff_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .eq("is_active", true),
+      ]);
+
+      const fullName =
+        profileRes.data?.full_name?.trim() ||
+        (typeof user.user_metadata?.full_name === "string"
+          ? user.user_metadata.full_name.trim()
+          : "") ||
+        user.email?.split("@")[0] ||
+        "Member";
+
+      const firstName = fullName.split(" ")[0] || fullName;
+      const joined = membershipRes.data?.loyalty_accounts;
+      const loyalty = Array.isArray(joined) ? joined[0] : joined;
+      const activeRoles = staffRolesRes.data ?? [];
+      const isStaff = activeRoles.length > 0;
+      const isAdminOrManager = activeRoles.some(
+        (r) => r.role === "manager" || r.role === "admin",
+      );
+
+      return {
+        firstName,
+        fullName,
+        memberCode: membershipRes.data?.member_code ?? "",
+        pointsAvailable: loyalty?.points_available ?? 0,
+        isStaff,
+        isAdminOrManager,
+      };
+    } catch {
       return null;
     }
-
-    const supabase = await createClient();
-    const [profileRes, membershipRes] = await Promise.all([
-      supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-      supabase
-        .from("memberships")
-        .select("member_code, loyalty_accounts(points_available)")
-        .eq("user_id", user.id)
-        .maybeSingle(),
-    ]);
-
-    const fullName =
-      profileRes.data?.full_name?.trim() ||
-      (typeof user.user_metadata?.full_name === "string"
-        ? user.user_metadata.full_name.trim()
-        : "") ||
-      user.email?.split("@")[0] ||
-      "Member";
-
-    const firstName = fullName.split(" ")[0] || fullName;
-    const joined = membershipRes.data?.loyalty_accounts;
-    const loyalty = Array.isArray(joined) ? joined[0] : joined;
-
-    return {
-      firstName,
-      fullName,
-      memberCode: membershipRes.data?.member_code ?? "",
-      pointsAvailable: loyalty?.points_available ?? 0,
-    };
   },
 );
 
