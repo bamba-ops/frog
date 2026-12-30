@@ -6,6 +6,15 @@ export default async function ClubLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireMember();
-  return <MemberShell>{children}</MemberShell>;
+  const { staffRoles } = await requireMember();
+  const isStaff = staffRoles.length > 0;
+  const isAdminOrManager = staffRoles.some(
+    (r) => r.role === "manager" || r.role === "admin",
+  );
+
+  return (
+    <MemberShell isStaff={isStaff} isAdminOrManager={isAdminOrManager}>
+      {children}
+    </MemberShell>
+  );
 }

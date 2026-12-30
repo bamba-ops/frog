@@ -19,7 +19,10 @@
     "wallet": "Wallet",
     "card": "QR Pass",
     "staffDesk": "Staff Desk",
+    "staffShort": "Staff",
     "admin": "Admin",
+    "adminDesk": "Admin",
+    "staffQuickAccess": "Quick staff access",
     "openMenu": "Open navigation menu",
     "memberDispatchStrip": "33⅓ RPM · CLUB DISPATCH"
   },
@@ -556,7 +559,9 @@
       "httpsVerified": "HTTPS Verified Counter",
       "ariaLabel": "Staff counter navigation",
       "loyaltyScan": "Loyalty Scanner",
-      "eventCheckIn": "Workshop Check-in"
+      "eventCheckIn": "Workshop Check-in",
+      "backToClub": "My Club",
+      "adminDesk": "Admin"
     },
     "checkIn": {
       "eyebrow": "FROG Counter · Gauthier",
@@ -1012,7 +1017,11 @@
       "settings": "Roles, Rules & CNDP",
       "searchPlaceholder": "Search member (FROG-..., name)…",
       "searchLabel": "Search a member",
-      "clockLabel": "Casablanca time"
+      "clockLabel": "Casablanca time",
+      "quickLinksLabel": "Quick links",
+      "backToClub": "My Club & Wallet",
+      "backToClubShort": "My Club",
+      "backToSite": "Public Site"
     },
     "common": {
       "roleAdmin": "Admin",

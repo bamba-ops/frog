@@ -239,16 +239,26 @@ export function MemberQrCard({
 
       {/* Real Club Action Buttons (replacing fake Apple/Google Wallet buttons per D007) */}
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <Button asChild variant="lime" size="lg" className="w-full">
+        <Button
+          asChild
+          variant="lime"
+          size="lg"
+          className="h-auto min-h-11 w-full whitespace-normal px-3.5 py-2.5 text-center leading-snug"
+        >
           <Link href="/club/wallet">
-            <Wallet className="h-4 w-4" aria-hidden="true" />
-            {t("walletCta")}
+            <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("walletCta")}</span>
           </Link>
         </Button>
-        <Button asChild variant="outline" size="lg" className="w-full">
+        <Button
+          asChild
+          variant="outline"
+          size="lg"
+          className="h-auto min-h-11 w-full whitespace-normal px-3.5 py-2.5 text-center leading-snug"
+        >
           <Link href="/club/bookings">
-            <Ticket className="h-4 w-4" aria-hidden="true" />
-            {t("bookingsCta")}
+            <Ticket className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("bookingsCta")}</span>
           </Link>
         </Button>
       </div>

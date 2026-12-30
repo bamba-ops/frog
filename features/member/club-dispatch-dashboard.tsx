@@ -209,6 +209,52 @@ export function ClubDispatchDashboard({
         </div>
       </div>
 
+      {/* Staff-only immediate access banner (rendered strictly from DB staff_roles) */}
+      {isStaff ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-frog-ink bg-frog-forest p-4 text-frog-cream shadow-frog-sm sm:p-5">
+          <div className="flex items-center gap-3">
+            <ShieldCheck
+              className="h-6 w-6 shrink-0 text-frog-lime"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-display text-base font-bold">
+                {t("staffActiveTitle")}
+              </p>
+              <p className="font-mono text-xs text-frog-sage">
+                {t("staffRolesLabel", {
+                  roles: staffRoles
+                    .map((r) => r.toUpperCase())
+                    .join(", "),
+                })}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="lime" size="sm" className="min-h-10">
+              <Link href="/staff/scan">
+                <QrCode className="h-4 w-4" aria-hidden="true" />
+                {t("staffOpenScanner")}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            {isManagerOrAdmin ? (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="min-h-10 border-frog-cream/40 bg-frog-ink/40 text-frog-cream hover:bg-frog-ink/60 hover:text-frog-lime"
+              >
+                <Link href="/admin">
+                  {tNav("admin")}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       {/* Electric-Lime Member Pass Hero Card (Mockup #5, zero fake tier per D009) */}
       <Link
         href="/club/card"
@@ -602,52 +648,6 @@ export function ClubDispatchDashboard({
               </CardContent>
             </Card>
           </div>
-
-          {/* Staff-only notice (rendered strictly from DB staff_roles) */}
-          {isStaff ? (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-frog-ink bg-frog-forest p-5 text-frog-cream shadow-frog-sm">
-              <div className="flex items-center gap-3">
-                <ShieldCheck
-                  className="h-6 w-6 shrink-0 text-frog-lime"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-display text-base font-bold">
-                    {t("staffActiveTitle")}
-                  </p>
-                  <p className="font-mono text-xs text-frog-sage">
-                    {t("staffRolesLabel", {
-                      roles: staffRoles
-                        .map((r) => r.toUpperCase())
-                        .join(", "),
-                    })}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button asChild variant="lime" size="sm" className="min-h-10">
-                  <Link href="/staff/scan">
-                    <QrCode className="h-4 w-4" aria-hidden="true" />
-                    {t("staffOpenScanner")}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-                {isManagerOrAdmin ? (
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="min-h-10 border-frog-cream/40 bg-frog-ink/40 text-frog-cream hover:bg-frog-ink/60 hover:text-frog-lime"
-                  >
-                    <Link href="/admin">
-                      {tNav("admin")}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
 
           {/* Analog Dispatch Footer Strip (Mockup #5 bottom) */}
           <div className="overflow-hidden rounded-xl border-2 border-frog-ink shadow-frog-sm">

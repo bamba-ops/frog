@@ -9,6 +9,7 @@ import {
   Coffee,
   Disc3,
   FileCheck2,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -16,6 +17,7 @@ import {
   Search,
   Settings,
   Users,
+  Wallet,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { signOutAction } from "@/app/actions/auth";
@@ -24,6 +26,7 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -86,6 +89,50 @@ function AdminNavList({
   );
 }
 
+function AdminReturnLinks({
+  tNav,
+  inSheet = false,
+}: {
+  tNav: ReturnType<typeof useTranslations<"admin.nav">>;
+  inSheet?: boolean;
+}) {
+  const linkClass =
+    "flex min-h-10 items-center gap-3 rounded-lg border border-frog-cream/20 bg-frog-ink/25 px-3 py-2 text-xs font-semibold text-frog-cream/90 transition-colors hover:border-frog-lime hover:bg-frog-ink/50 hover:text-frog-lime focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-lime";
+
+  const clubLink = (
+    <Link href="/club" className={linkClass}>
+      <Wallet className="h-4 w-4 shrink-0 text-frog-lime" aria-hidden="true" />
+      <span className="truncate">{tNav("backToClub")}</span>
+    </Link>
+  );
+
+  const siteLink = (
+    <Link href="/" className={linkClass}>
+      <Home className="h-4 w-4 shrink-0 text-frog-sage" aria-hidden="true" />
+      <span className="truncate">{tNav("backToSite")}</span>
+    </Link>
+  );
+
+  return (
+    <div className="space-y-1.5 border-t border-frog-cream/20 pt-3">
+      <p className="px-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-sage">
+        {tNav("quickLinksLabel")}
+      </p>
+      {inSheet ? (
+        <>
+          <SheetClose asChild>{clubLink}</SheetClose>
+          <SheetClose asChild>{siteLink}</SheetClose>
+        </>
+      ) : (
+        <>
+          {clubLink}
+          {siteLink}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const rawLocale = useLocale();
@@ -111,36 +158,44 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Fixed Sidebar (>= lg), Stitch v2.1 */}
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r-2 border-frog-ink bg-frog-forest p-5 text-frog-cream lg:flex">
         <div className="space-y-6">
-          <div className="rounded-xl border-2 border-frog-ink bg-frog-cream p-3 text-frog-ink shadow-frog-sm">
+          <Link
+            href="/club"
+            aria-label={tNav("backToClub")}
+            className="block rounded-xl border-2 border-frog-ink bg-frog-cream p-3 text-frog-ink shadow-frog-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-lime"
+          >
             <FrogLogo variant="lockup" size="sm" />
             <p className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-espresso">
               {tNav("staffDeskLabel")}
             </p>
-          </div>
+          </Link>
           <AdminNavList pathname={pathname} tNav={tNav} />
         </div>
 
-        <div className="space-y-3 border-t border-frog-cream/20 pt-4">
-          <div className="rounded-lg border border-frog-cream/20 bg-frog-ink/35 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-frog-sage">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 truncate font-semibold text-frog-lime">
-                <Disc3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tNav("hqBadge")}</span>
-              </span>
-              <span className="shrink-0">33⅓ RPM</span>
+        <div className="space-y-3 pt-4">
+          <AdminReturnLinks tNav={tNav} />
+
+          <div className="space-y-3 border-t border-frog-cream/20 pt-3">
+            <div className="rounded-lg border border-frog-cream/20 bg-frog-ink/35 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-frog-sage">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 truncate font-semibold text-frog-lime">
+                  <Disc3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{tNav("hqBadge")}</span>
+                </span>
+                <span className="shrink-0">33⅓ RPM</span>
+              </div>
             </div>
-          </div>
 
-          <Button asChild variant="lime" size="sm" className="min-h-10 w-full">
-            <Link href="/staff/scan">
-              <QrCode className="h-4 w-4" aria-hidden="true" />
-              {tNav("scanMemberQr")}
-            </Link>
-          </Button>
+            <Button asChild variant="lime" size="sm" className="min-h-10 w-full">
+              <Link href="/staff/scan">
+                <QrCode className="h-4 w-4" aria-hidden="true" />
+                {tNav("scanMemberQr")}
+              </Link>
+            </Button>
 
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase text-frog-sage">
-            <span>{tCommon("casablancaTz")}</span>
-            <LocaleSwitcher surface="dark" />
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase text-frog-sage">
+              <span>{tCommon("casablancaTz")}</span>
+              <LocaleSwitcher surface="dark" />
+            </div>
           </div>
         </div>
       </aside>
@@ -162,26 +217,39 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </SheetTrigger>
                 <SheetContent
                   side="left"
-                  className="flex w-72 flex-col justify-between border-r-2 border-frog-ink bg-frog-forest p-5 text-frog-cream"
+                  className="flex w-72 flex-col justify-between overflow-y-auto border-r-2 border-frog-ink bg-frog-forest p-5 text-frog-cream"
                 >
                   <div>
                     <SheetHeader className="mb-6 text-left">
-                      <SheetTitle className="rounded-xl border-2 border-frog-ink bg-frog-cream p-3">
-                        <FrogLogo variant="lockup" size="sm" />
+                      <SheetTitle asChild>
+                        <SheetClose asChild>
+                          <Link
+                            href="/club"
+                            aria-label={tNav("backToClub")}
+                            className="block rounded-xl border-2 border-frog-ink bg-frog-cream p-3 text-frog-ink shadow-frog-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-lime"
+                          >
+                            <FrogLogo variant="lockup" size="sm" />
+                          </Link>
+                        </SheetClose>
                       </SheetTitle>
                     </SheetHeader>
                     <AdminNavList pathname={pathname} tNav={tNav} />
                   </div>
-                  <div className="space-y-3 border-t border-frog-cream/20 pt-4">
-                    <Button asChild variant="lime" size="sm" className="w-full">
-                      <Link href="/staff/scan">
-                        <QrCode className="h-4 w-4" aria-hidden="true" />
-                        {tNav("scanMemberQr")}
-                      </Link>
-                    </Button>
-                    <div className="flex items-center justify-between font-mono text-[10px] uppercase text-frog-sage">
-                      <span>{tNav("hqBadge")}</span>
-                      <LocaleSwitcher surface="dark" />
+                  <div className="space-y-3 pt-4">
+                    <AdminReturnLinks tNav={tNav} inSheet />
+                    <div className="space-y-3 border-t border-frog-cream/20 pt-3">
+                      <SheetClose asChild>
+                        <Button asChild variant="lime" size="sm" className="w-full">
+                          <Link href="/staff/scan">
+                            <QrCode className="h-4 w-4" aria-hidden="true" />
+                            {tNav("scanMemberQr")}
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                      <div className="flex items-center justify-between font-mono text-[10px] uppercase text-frog-sage">
+                        <span>{tNav("hqBadge")}</span>
+                        <LocaleSwitcher surface="dark" />
+                      </div>
                     </div>
                   </div>
                 </SheetContent>
@@ -212,7 +280,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   type="search"
                   aria-label={tNav("searchLabel")}
                   placeholder={tNav("searchPlaceholder")}
-                  className="h-9 w-52 rounded-md border-2 border-frog-ink bg-frog-cream pl-8 pr-2.5 font-mono text-xs text-frog-ink placeholder:text-frog-espresso/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest xl:w-64"
+                  className="h-9 w-48 rounded-md border-2 border-frog-ink bg-frog-cream pl-8 pr-2.5 font-mono text-xs text-frog-ink placeholder:text-frog-espresso/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest xl:w-60"
                 />
               </div>
             </form>
@@ -220,7 +288,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span
               title={tNav("clockLabel")}
               aria-label={tNav("clockLabel")}
-              className="hidden h-9 items-center gap-1.5 rounded-md border-2 border-frog-ink bg-frog-cream px-2.5 font-mono text-xs font-semibold tabular-nums text-frog-ink md:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-md border-2 border-frog-ink bg-frog-cream px-2.5 font-mono text-xs font-semibold tabular-nums text-frog-ink xl:inline-flex"
             >
               <Clock className="h-3.5 w-3.5 text-frog-forest" aria-hidden="true" />
               <span>{casaClock ?? "--:--"}</span>
@@ -230,9 +298,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <LocaleSwitcher />
             </div>
 
-            <Button asChild variant="lime" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="min-h-9 whitespace-nowrap px-2.5 sm:px-3"
+            >
+              <Link
+                href="/club"
+                aria-label={tNav("backToClub")}
+                title={tNav("backToClub")}
+              >
+                <Wallet className="h-4 w-4 shrink-0 text-frog-forest" aria-hidden="true" />
+                <span className="hidden md:inline">{tNav("backToClubShort")}</span>
+              </Link>
+            </Button>
+
+            <Button asChild variant="lime" size="sm" className="whitespace-nowrap">
               <Link href="/staff/scan">
-                <QrCode className="h-4 w-4" aria-hidden="true" />
+                <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="sr-only sm:not-sr-only">
                   {tNav("scanMemberQr")}
                 </span>
@@ -246,10 +330,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 size="sm"
                 aria-label={tCommon("signOut")}
                 title={tCommon("signOut")}
-                className="min-h-9 px-2.5 sm:px-3"
+                className="min-h-9 whitespace-nowrap px-2.5 sm:px-3"
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">{tCommon("signOut")}</span>
+                <span className="hidden xl:inline">{tCommon("signOut")}</span>
               </Button>
             </form>
           </div>

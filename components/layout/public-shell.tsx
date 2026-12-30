@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { LogOut, Menu, QrCode, User } from "lucide-react";
+import { Menu } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { signOutAction } from "@/app/actions/auth";
 import { FrogLogo } from "@/components/brand/frog-logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
-import { Badge } from "@/components/ui/badge";
+import {
+  UnifiedMemberBottomNav,
+  UnifiedMemberHeader,
+} from "@/components/layout/public-member-nav";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -15,13 +17,13 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { getOptionalMemberSummary } from "@/lib/auth/session";
+import { cn } from "@/lib/utils";
 
 export async function PublicShell({ children }: { children: React.ReactNode }) {
-  const [tBrand, tNav, tFooter, tCommon, member] = await Promise.all([
+  const [tBrand, tNav, tFooter, member] = await Promise.all([
     getTranslations("brand"),
     getTranslations("nav"),
     getTranslations("footer"),
-    getTranslations("common"),
     getOptionalMemberSummary(),
   ]);
 
@@ -34,7 +36,12 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-frog-cream text-frog-ink">
+    <div
+      className={cn(
+        "flex min-h-screen flex-col bg-frog-cream text-frog-ink",
+        member ? "pb-20 md:pb-0" : null,
+      )}
+    >
       {/* Top Gauthier Analog Dispatch Strip */}
       <div className="border-b-2 border-frog-ink bg-frog-forest px-4 py-1.5 text-frog-cream">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em]">
@@ -46,201 +53,100 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Responsive Public Navbar (Desktop links + Mobile Sheet drawer) */}
-      <header className="sticky top-0 z-40 border-b-2 border-frog-ink bg-frog-cream/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" aria-label={tBrand("name")} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest rounded-md">
-            <FrogLogo variant="lockup" size="sm" priority />
-          </Link>
+      {/* Unified Member Navbar when signed in, Public Navbar when anonymous */}
+      {member ? (
+        <UnifiedMemberHeader
+          isStaff={member.isStaff}
+          isAdminOrManager={member.isAdminOrManager}
+          logoHref="/"
+        />
+      ) : (
+        <header className="sticky top-0 z-40 border-b-2 border-frog-ink bg-frog-cream/95 backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <Link
+              href="/"
+              aria-label={tBrand("name")}
+              className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
+            >
+              <FrogLogo variant="lockup" size="sm" priority />
+            </Link>
 
-          <nav aria-label="Main" className="hidden md:flex md:items-center md:gap-6">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                className="text-sm font-medium text-frog-ink/85 transition-colors hover:text-frog-forest"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="hidden md:flex md:items-center md:gap-3">
-            <LocaleSwitcher />
-            {member ? (
-              <>
+            <nav aria-label="Main" className="hidden md:flex md:items-center md:gap-5 lg:gap-6">
+              {navItems.map((item) => (
                 <Link
-                  href="/club"
-                  className="inline-flex h-10 items-center gap-2 rounded-md border-2 border-frog-ink bg-frog-paper px-3 text-sm font-semibold text-frog-ink shadow-frog-sm transition-transform hover:-translate-y-0.5 hover:bg-frog-cream"
+                  key={item.href}
+                  href={item.href}
+                  prefetch={false}
+                  className="whitespace-nowrap text-sm font-medium text-frog-ink/85 transition-colors hover:text-frog-forest"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-frog-ink bg-frog-lime font-mono text-[11px] font-bold text-frog-ink">
-                    {member.firstName.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="max-w-[110px] truncate">{member.firstName}</span>
-                  <span className="rounded border border-frog-ink/25 bg-frog-cream px-1.5 py-0.5 font-mono text-[11px] font-bold text-frog-forest">
-                    {member.pointsAvailable} PTS
-                  </span>
+                  {item.label}
                 </Link>
-                <Button asChild variant="default" size="default">
-                  <Link href="/club/card">
-                    <QrCode className="h-4 w-4 text-frog-lime" />
-                    {tNav("card")}
-                  </Link>
-                </Button>
-                <form action={signOutAction}>
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    size="sm"
-                    aria-label={tCommon("signOut")}
-                    className="h-10"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                    <span>{tCommon("signOut")}</span>
-                  </Button>
-                </form>
-              </>
-            ) : (
-              <>
-                <Button asChild variant="ghost" size="sm">
-                  <Link href="/login">{tNav("login")}</Link>
-                </Button>
-                <Button asChild variant="lime" size="default">
-                  <Link href="/register">{tNav("joinClub")} →</Link>
-                </Button>
-              </>
-            )}
-          </div>
+              ))}
+            </nav>
 
-          {/* Mobile actions & drawer (< md) */}
-          <div className="flex items-center gap-2 md:hidden">
-            {member ? (
-              <>
-                <Link
-                  href="/club"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border-2 border-frog-ink bg-frog-lime px-2.5 font-mono text-xs font-bold text-frog-ink shadow-frog-sm"
-                >
-                  <QrCode className="h-3.5 w-3.5" />
-                  <span>{member.pointsAvailable} PTS</span>
-                </Link>
-                <form action={signOutAction}>
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    size="icon"
-                    aria-label={tCommon("signOut")}
-                    title={tCommon("signOut")}
-                    className="h-9 w-9"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </form>
-              </>
-            ) : (
-              <Button asChild variant="lime" size="sm">
+            <div className="hidden md:flex md:shrink-0 md:items-center md:gap-3">
+              <LocaleSwitcher />
+              <Button asChild variant="ghost" size="sm" className="whitespace-nowrap">
+                <Link href="/login">{tNav("login")}</Link>
+              </Button>
+              <Button asChild variant="lime" size="default" className="whitespace-nowrap">
+                <Link href="/register">{tNav("joinClub")} →</Link>
+              </Button>
+            </div>
+
+            {/* Mobile actions & drawer (< md) */}
+            <div className="flex items-center gap-2 md:hidden">
+              <Button asChild variant="lime" size="sm" className="whitespace-nowrap">
                 <Link href="/register">{tNav("joinClub")}</Link>
               </Button>
-            )}
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" aria-label={tNav("openMenu")}>
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] border-l-2 border-frog-ink bg-frog-cream p-6">
-                <SheetHeader className="border-b-2 border-frog-ink pb-4 text-left">
-                  <SheetTitle>
-                    <FrogLogo variant="lockup" size="sm" />
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="mt-6 flex flex-col gap-3">
-                  {member ? (
-                    <div className="rounded-xl border-2 border-frog-ink bg-frog-lime p-3.5 text-frog-ink shadow-frog-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate font-display text-base font-bold">
-                          {member.fullName}
-                        </p>
-                        <Badge variant="default" className="shrink-0">
-                          {member.pointsAvailable} PTS
-                        </Badge>
-                      </div>
-                      {member.memberCode ? (
-                        <p className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-ink/75">
-                          ID: {member.memberCode}
-                        </p>
-                      ) : null}
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="icon" aria-label={tNav("openMenu")}>
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[300px] border-l-2 border-frog-ink bg-frog-cream p-6">
+                  <SheetHeader className="border-b-2 border-frog-ink pb-4 text-left">
+                    <SheetTitle>
+                      <FrogLogo variant="lockup" size="sm" />
+                    </SheetTitle>
+                  </SheetHeader>
+                  <div className="mt-6 flex flex-col gap-3">
+                    {navItems.map((item) => (
+                      <SheetClose asChild key={item.href}>
+                        <Link
+                          href={item.href}
+                          prefetch={false}
+                          className="flex min-h-11 items-center rounded-md border-2 border-transparent px-3 font-display text-base font-semibold hover:border-frog-ink hover:bg-frog-paper"
+                        >
+                          {item.label}
+                        </Link>
+                      </SheetClose>
+                    ))}
+                    <div className="my-2 border-t border-frog-ink/20" />
+                    <div className="flex items-center justify-between px-1 py-1">
+                      <span className="font-mono text-xs uppercase text-frog-espresso">
+                        {tBrand("location")}
+                      </span>
+                      <LocaleSwitcher />
                     </div>
-                  ) : null}
-
-                  {navItems.map((item) => (
-                    <SheetClose asChild key={item.href}>
-                      <Link
-                        href={item.href}
-                        prefetch={false}
-                        className="flex min-h-11 items-center rounded-md border-2 border-transparent px-3 font-display text-base font-semibold hover:border-frog-ink hover:bg-frog-paper"
-                      >
-                        {item.label}
-                      </Link>
+                    <SheetClose asChild>
+                      <Button asChild variant="outline" size="lg" className="mt-2 w-full">
+                        <Link href="/login">{tNav("login")}</Link>
+                      </Button>
                     </SheetClose>
-                  ))}
-                  <div className="my-2 border-t border-frog-ink/20" />
-                  <div className="flex items-center justify-between px-1 py-1">
-                    <span className="font-mono text-xs uppercase text-frog-espresso">
-                      {tBrand("location")}
-                    </span>
-                    <LocaleSwitcher />
+                    <SheetClose asChild>
+                      <Button asChild variant="lime" size="lg" className="w-full">
+                        <Link href="/register">{tNav("joinClub")} →</Link>
+                      </Button>
+                    </SheetClose>
                   </div>
-                  {member ? (
-                    <>
-                      <SheetClose asChild>
-                        <Button asChild variant="lime" size="lg" className="mt-2 w-full">
-                          <Link href="/club">{tNav("myClub")} →</Link>
-                        </Button>
-                      </SheetClose>
-                      <SheetClose asChild>
-                        <Button asChild variant="default" size="lg" className="w-full">
-                          <Link href="/club/card">
-                            <QrCode className="h-4 w-4 text-frog-lime" />
-                            {tNav("card")}
-                          </Link>
-                        </Button>
-                      </SheetClose>
-                      <SheetClose asChild>
-                        <Button asChild variant="outline" size="default" className="w-full">
-                          <Link href="/club/profile">
-                            <User className="h-4 w-4" />
-                            {tNav("profile")}
-                          </Link>
-                        </Button>
-                      </SheetClose>
-                      <form action={signOutAction}>
-                        <Button type="submit" variant="ghost" size="sm" className="w-full text-frog-espresso">
-                          <LogOut className="h-4 w-4" />
-                          {tCommon("signOut")}
-                        </Button>
-                      </form>
-                    </>
-                  ) : (
-                    <>
-                      <SheetClose asChild>
-                        <Button asChild variant="outline" size="lg" className="mt-2 w-full">
-                          <Link href="/login">{tNav("login")}</Link>
-                        </Button>
-                      </SheetClose>
-                      <SheetClose asChild>
-                        <Button asChild variant="lime" size="lg" className="w-full">
-                          <Link href="/register">{tNav("joinClub")} →</Link>
-                        </Button>
-                      </SheetClose>
-                    </>
-                  )}
-                </div>
-              </SheetContent>
-            </Sheet>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       <main className="flex-1">{children}</main>
 
@@ -321,6 +227,8 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {member ? <UnifiedMemberBottomNav /> : null}
     </div>
   );
 }

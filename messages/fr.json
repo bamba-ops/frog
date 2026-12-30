@@ -19,7 +19,10 @@
     "wallet": "Wallet",
     "card": "Carte QR",
     "staffDesk": "Comptoir Staff",
+    "staffShort": "Staff",
     "admin": "Administration",
+    "adminDesk": "Admin",
+    "staffQuickAccess": "Accès rapide équipe",
     "openMenu": "Ouvrir le menu",
     "memberDispatchStrip": "33⅓ RPM · DÉPÊCHE DU CLUB"
   },
@@ -556,7 +559,9 @@
       "httpsVerified": "Comptoir HTTPS vérifié",
       "ariaLabel": "Navigation comptoir staff",
       "loyaltyScan": "Scanner Fidélité",
-      "eventCheckIn": "Check-in Ateliers"
+      "eventCheckIn": "Check-in Ateliers",
+      "backToClub": "Mon Club",
+      "adminDesk": "Admin"
     },
     "checkIn": {
       "eyebrow": "Comptoir FROG · Gauthier",
@@ -1012,7 +1017,11 @@
       "settings": "Rôles, Règles & CNDP",
       "searchPlaceholder": "Rechercher un membre (FROG-..., nom)…",
       "searchLabel": "Rechercher un membre",
-      "clockLabel": "Heure Casablanca"
+      "clockLabel": "Heure Casablanca",
+      "quickLinksLabel": "Raccourcis",
+      "backToClub": "Mon Club & Wallet",
+      "backToClubShort": "Mon Club",
+      "backToSite": "Site public"
     },
     "common": {
       "roleAdmin": "Admin",
