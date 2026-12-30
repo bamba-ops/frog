@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { checkInEventTicketAction } from "@/app/actions/events";
+import { QrViewfinderFrame } from "@/components/brand/analog-motifs";
+import { FrogLogo } from "@/components/brand/frog-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -359,43 +361,48 @@ export function StaffCheckInDesk({ desk, locale }: StaffCheckInDeskProps) {
   return (
     <div className="space-y-6">
       {/* Header & Store selector */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-frog-espresso">
-            {t("eyebrow")}
-          </p>
-          <h1 className="font-display text-2xl font-extrabold text-frog-ink sm:text-3xl">
-            {t("title")}
-          </h1>
-          <p className="text-sm text-frog-ink/80">{t("subtitle")}</p>
-          <p className="font-mono text-xs text-frog-espresso">
-            {t("operatorLine", { name: desk.staffFullName })}
-          </p>
-        </div>
-
-        {desk.stores.length > 0 ? (
-          <div className="w-full space-y-1 sm:w-64">
-            <Label
-              htmlFor="checkin-store-select"
-              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase text-frog-espresso"
-            >
-              <Store className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("storeLabel")}
-            </Label>
-            <select
-              id="checkin-store-select"
-              value={selectedStoreId}
-              onChange={(e) => setSelectedStoreId(Number(e.target.value))}
-              className="flex h-11 w-full rounded-md border-2 border-frog-ink bg-frog-paper px-3 text-sm font-semibold text-frog-ink shadow-frog-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
-            >
-              {desk.stores.map((store) => (
-                <option key={store.id} value={store.id}>
-                  {store.name} ({store.city})
-                </option>
-              ))}
-            </select>
+      <div className="rounded-2xl border-2 border-frog-ink bg-frog-paper p-5 shadow-frog sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-start gap-4">
+            <FrogLogo variant="icon" size="md" className="mt-0.5 hidden sm:inline-flex" />
+            <div className="space-y-1">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-frog-espresso">
+                {t("eyebrow")}
+              </p>
+              <h1 className="font-display text-2xl font-extrabold text-frog-ink sm:text-3xl">
+                {t("title")}
+              </h1>
+              <p className="text-sm text-frog-ink/80">{t("subtitle")}</p>
+              <p className="font-mono text-xs text-frog-espresso">
+                {t("operatorLine", { name: desk.staffFullName })}
+              </p>
+            </div>
           </div>
-        ) : null}
+
+          {desk.stores.length > 0 ? (
+            <div className="w-full space-y-1 sm:w-64">
+              <Label
+                htmlFor="checkin-store-select"
+                className="inline-flex items-center gap-1.5 font-mono text-xs uppercase text-frog-espresso"
+              >
+                <Store className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("storeLabel")}
+              </Label>
+              <select
+                id="checkin-store-select"
+                value={selectedStoreId}
+                onChange={(e) => setSelectedStoreId(Number(e.target.value))}
+                className="flex h-11 w-full rounded-md border-2 border-frog-ink bg-frog-cream px-3 text-sm font-semibold text-frog-ink shadow-frog-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
+              >
+                {desk.stores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.name} ({store.city})
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {desk.stores.length === 0 ? (
@@ -466,25 +473,33 @@ export function StaffCheckInDesk({ desk, locale }: StaffCheckInDeskProps) {
             {/* Camera Viewport */}
             {inputMode === "camera" ? (
               <div className="space-y-3">
-                <div className="relative overflow-hidden rounded-xl border-2 border-frog-ink bg-frog-forest/95">
-                  <video
-                    ref={videoRef}
-                    playsInline
-                    muted
-                    aria-label={t("cameraViewportLabel")}
-                    className="aspect-video w-full object-cover"
-                  />
-                  {!cameraActive ? (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-frog-forest/90 p-4 text-center text-frog-cream">
-                      <CameraOff
-                        className="h-8 w-8 text-frog-lime"
-                        aria-hidden="true"
+                <div className="rounded-xl border-2 border-frog-ink bg-frog-forest p-2 shadow-frog-sm">
+                  <QrViewfinderFrame
+                    variant="lime"
+                    showTopAccent
+                    contentClassName="w-full"
+                  >
+                    <div className="relative w-full overflow-hidden rounded-lg border-2 border-frog-ink bg-frog-forest/95">
+                      <video
+                        ref={videoRef}
+                        playsInline
+                        muted
+                        aria-label={t("cameraViewportLabel")}
+                        className="aspect-video w-full object-cover"
                       />
-                      <p className="max-w-xs text-xs text-frog-cream/90">
-                        {cameraStatusText}
-                      </p>
+                      {!cameraActive ? (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-frog-forest/90 p-4 text-center text-frog-cream">
+                          <CameraOff
+                            className="h-8 w-8 text-frog-lime"
+                            aria-hidden="true"
+                          />
+                          <p className="max-w-xs text-xs text-frog-cream/90">
+                            {cameraStatusText}
+                          </p>
+                        </div>
+                      ) : null}
                     </div>
-                  ) : null}
+                  </QrViewfinderFrame>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">

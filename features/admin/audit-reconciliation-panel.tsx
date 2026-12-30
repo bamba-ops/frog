@@ -12,6 +12,7 @@ import {
 import { useTranslations } from "next-intl";
 import { processAdminRefundAction } from "@/app/actions/admin";
 import { reconcileManualSaleAction } from "@/app/actions/staff";
+import { FrogLogo } from "@/components/brand/frog-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -224,14 +225,21 @@ export function AuditReconciliationPanel({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <header className="space-y-1.5 border-b-2 border-frog-ink pb-5">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-frog-espresso">
-          {t("eyebrow")}
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-frog-ink">
-          {t("title")}
-        </h1>
-        <p className="max-w-2xl text-sm text-frog-espresso">{t("subtitle")}</p>
+      <header className="rounded-2xl border-2 border-frog-ink bg-frog-paper p-5 shadow-frog sm:p-6">
+        <div className="flex items-start gap-4">
+          <FrogLogo variant="icon" size="md" className="mt-0.5" />
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-frog-espresso">
+              {t("eyebrow")}
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-frog-ink sm:text-3xl">
+              {t("title")}
+            </h1>
+            <p className="max-w-2xl text-sm text-frog-espresso">
+              {t("subtitle")}
+            </p>
+          </div>
+        </div>
       </header>
 
       {/* Accessible Section Tabs */}

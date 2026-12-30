@@ -15,6 +15,7 @@ import {
   setCatalogItemAvailabilityAction,
   upsertCatalogItemAction,
 } from "@/app/actions/catalog";
+import { FrogLogo } from "@/components/brand/frog-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,6 +107,7 @@ export function CatalogManagerPanel({
   const router = useRouter();
   const t = useTranslations("admin.catalog");
   const tCommon = useTranslations("admin.common");
+  const tOverview = useTranslations("admin.overview");
 
   const [items, setItems] = useState<AdminCatalogItem[]>(snapshot.items);
   const [scopeFilter, setScopeFilter] = useState<"all" | CatalogScope>("all");
@@ -301,30 +303,45 @@ export function CatalogManagerPanel({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-frog-ink pb-5">
-        <div className="space-y-1.5">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-frog-espresso">
-            {t("eyebrow")}
-          </p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-frog-ink">
-            {t("title")}
-          </h1>
-          <p className="max-w-2xl text-sm text-frog-espresso">
-            {t("subtitle")}
-          </p>
-        </div>
+      <header className="rounded-2xl border-2 border-frog-ink bg-frog-paper p-5 shadow-frog sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <FrogLogo variant="icon" size="md" className="mt-0.5" />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-frog-espresso">
+                  {t("eyebrow")}
+                </p>
+                <Badge variant="espresso">
+                  {tOverview("quickLinks.adminOnlyBadge")}
+                </Badge>
+              </div>
+              <h1 className="font-display text-2xl font-bold tracking-tight text-frog-ink sm:text-3xl">
+                {t("title")}
+              </h1>
+              <p className="max-w-2xl text-sm text-frog-espresso">
+                {t("subtitle")}
+              </p>
+            </div>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">
-            {t("categoriesCount", { count: snapshot.categories.length })}
-          </Badge>
-          <Badge variant="lime">
-            {t("itemsCount", { count: items.length })}
-          </Badge>
-          <Button type="button" variant="default" size="sm" onClick={handleResetForm}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {t("newItemCta")}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">
+              {t("categoriesCount", { count: snapshot.categories.length })}
+            </Badge>
+            <Badge variant="lime">
+              {t("itemsCount", { count: items.length })}
+            </Badge>
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={handleResetForm}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t("newItemCta")}
+            </Button>
+          </div>
         </div>
       </header>
 

@@ -1,18 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Calendar,
+  Clock,
   Coffee,
+  Disc3,
   FileCheck2,
   LayoutDashboard,
+  LogOut,
   Menu,
   QrCode,
+  Search,
   Settings,
   Users,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { signOutAction } from "@/app/actions/auth";
 import { FrogLogo } from "@/components/brand/frog-logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Button } from "@/components/ui/button";
@@ -23,6 +29,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { formatCasablancaTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type AdminNavKey =
@@ -64,14 +71,14 @@ function AdminNavList({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 items-center gap-3 rounded-md border-2 px-3 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-lime",
+              "flex min-h-11 items-center gap-3 rounded-lg border-2 px-3 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-lime",
               active
                 ? "border-frog-ink bg-frog-lime text-frog-ink shadow-frog-sm"
                 : "border-transparent text-frog-cream/85 hover:border-frog-cream/25 hover:bg-frog-ink/30 hover:text-frog-cream",
             )}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{tNav(item.key)}</span>
+            <span className="truncate">{tNav(item.key)}</span>
           </Link>
         );
       })}
@@ -81,16 +88,32 @@ function AdminNavList({
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const rawLocale = useLocale();
+  const locale = rawLocale === "en" ? "en" : "fr";
   const tNav = useTranslations("admin.nav");
+  const tCommon = useTranslations("common");
+  const [casaClock, setCasaClock] = useState<string | null>(null);
+
+  useEffect(() => {
+    const updateClock = () => {
+      setCasaClock(formatCasablancaTime(new Date(), locale));
+    };
+    const initTimer = setTimeout(updateClock, 0);
+    const interval = setInterval(updateClock, 30_000);
+    return () => {
+      clearTimeout(initTimer);
+      clearInterval(interval);
+    };
+  }, [locale]);
 
   return (
     <div className="flex min-h-screen bg-frog-cream text-frog-ink">
-      {/* Desktop Fixed Sidebar (>= lg), matching Stitch v2.1_admin_overview */}
+      {/* Desktop Fixed Sidebar (>= lg), Stitch v2.1 */}
       <aside className="hidden w-64 shrink-0 flex-col justify-between border-r-2 border-frog-ink bg-frog-forest p-5 text-frog-cream lg:flex">
         <div className="space-y-6">
-          <div className="rounded-md border-2 border-frog-ink bg-frog-cream p-3 text-frog-ink shadow-frog-sm">
+          <div className="rounded-xl border-2 border-frog-ink bg-frog-cream p-3 text-frog-ink shadow-frog-sm">
             <FrogLogo variant="lockup" size="sm" />
-            <p className="mt-1.5 font-mono text-[10px] uppercase tracking-widest text-frog-espresso">
+            <p className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-espresso">
               {tNav("staffDeskLabel")}
             </p>
           </div>
@@ -98,23 +121,34 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="space-y-3 border-t border-frog-cream/20 pt-4">
-          <Button asChild variant="lime" size="sm" className="w-full">
+          <div className="rounded-lg border border-frog-cream/20 bg-frog-ink/35 px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-frog-sage">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 truncate font-semibold text-frog-lime">
+                <Disc3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{tNav("hqBadge")}</span>
+              </span>
+              <span className="shrink-0">33⅓ RPM</span>
+            </div>
+          </div>
+
+          <Button asChild variant="lime" size="sm" className="min-h-10 w-full">
             <Link href="/staff/scan">
               <QrCode className="h-4 w-4" aria-hidden="true" />
               {tNav("scanMemberQr")}
             </Link>
           </Button>
+
           <div className="flex items-center justify-between font-mono text-[10px] uppercase text-frog-sage">
-            <span>{tNav("hqBadge")}</span>
+            <span>{tCommon("casablancaTz")}</span>
             <LocaleSwitcher surface="dark" />
           </div>
         </div>
       </aside>
 
-      {/* Main Content Area + Mobile/Tablet Header (< lg) */}
+      {/* Main Content Area + Topbar */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b-2 border-frog-ink bg-frog-paper px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b-2 border-frog-ink bg-frog-paper px-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div className="lg:hidden">
               <Sheet>
                 <SheetTrigger asChild>
@@ -128,26 +162,74 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </SheetTrigger>
                 <SheetContent
                   side="left"
-                  className="w-72 border-r-2 border-frog-ink bg-frog-forest p-5 text-frog-cream"
+                  className="flex w-72 flex-col justify-between border-r-2 border-frog-ink bg-frog-forest p-5 text-frog-cream"
                 >
-                  <SheetHeader className="mb-6 text-left">
-                    <SheetTitle className="rounded-md border-2 border-frog-ink bg-frog-cream p-3">
-                      <FrogLogo variant="lockup" size="sm" />
-                    </SheetTitle>
-                  </SheetHeader>
-                  <AdminNavList pathname={pathname} tNav={tNav} />
+                  <div>
+                    <SheetHeader className="mb-6 text-left">
+                      <SheetTitle className="rounded-xl border-2 border-frog-ink bg-frog-cream p-3">
+                        <FrogLogo variant="lockup" size="sm" />
+                      </SheetTitle>
+                    </SheetHeader>
+                    <AdminNavList pathname={pathname} tNav={tNav} />
+                  </div>
+                  <div className="space-y-3 border-t border-frog-cream/20 pt-4">
+                    <Button asChild variant="lime" size="sm" className="w-full">
+                      <Link href="/staff/scan">
+                        <QrCode className="h-4 w-4" aria-hidden="true" />
+                        {tNav("scanMemberQr")}
+                      </Link>
+                    </Button>
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase text-frog-sage">
+                      <span>{tNav("hqBadge")}</span>
+                      <LocaleSwitcher surface="dark" />
+                    </div>
+                  </div>
                 </SheetContent>
               </Sheet>
             </div>
-            <span className="truncate font-mono text-xs font-semibold uppercase tracking-widest text-frog-espresso">
+            <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-widest text-frog-espresso sm:text-xs">
               {tNav("headerStrip")}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <form
+              action="/admin/members"
+              method="get"
+              className="hidden items-center md:flex"
+            >
+              <label htmlFor="admin-topbar-search" className="sr-only">
+                {tNav("searchLabel")}
+              </label>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-frog-espresso"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-topbar-search"
+                  name="q"
+                  type="search"
+                  aria-label={tNav("searchLabel")}
+                  placeholder={tNav("searchPlaceholder")}
+                  className="h-9 w-52 rounded-md border-2 border-frog-ink bg-frog-cream pl-8 pr-2.5 font-mono text-xs text-frog-ink placeholder:text-frog-espresso/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest xl:w-64"
+                />
+              </div>
+            </form>
+
+            <span
+              title={tNav("clockLabel")}
+              aria-label={tNav("clockLabel")}
+              className="hidden h-9 items-center gap-1.5 rounded-md border-2 border-frog-ink bg-frog-cream px-2.5 font-mono text-xs font-semibold tabular-nums text-frog-ink md:inline-flex"
+            >
+              <Clock className="h-3.5 w-3.5 text-frog-forest" aria-hidden="true" />
+              <span>{casaClock ?? "--:--"}</span>
+            </span>
+
             <div className="lg:hidden">
               <LocaleSwitcher />
             </div>
+
             <Button asChild variant="lime" size="sm">
               <Link href="/staff/scan">
                 <QrCode className="h-4 w-4" aria-hidden="true" />
@@ -156,10 +238,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </span>
               </Link>
             </Button>
+
+            <form action={signOutAction}>
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                aria-label={tCommon("signOut")}
+                title={tCommon("signOut")}
+                className="min-h-9 px-2.5 sm:px-3"
+              >
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{tCommon("signOut")}</span>
+              </Button>
+            </form>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-3 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

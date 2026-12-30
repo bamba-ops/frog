@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FrogLogo } from "@/components/brand/frog-logo";
+import { PerforatedDivider } from "@/components/brand/analog-motifs";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -86,6 +87,17 @@ async function EventDetailStream({ slug }: { slug: string }) {
             </span>
             <FrogLogo variant="icon" surface="dark" size="sm" />
           </div>
+
+          {event.imagePath ? (
+            <div className="border-b-2 border-frog-ink bg-frog-cream">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={event.imagePath}
+                alt={title}
+                className="h-56 w-full object-cover sm:h-72"
+              />
+            </div>
+          ) : null}
 
           <div className="space-y-6 p-5 sm:p-8">
             <div className="space-y-3">
@@ -178,14 +190,17 @@ async function EventDetailStream({ slug }: { slug: string }) {
 
             {/* Description */}
             {description ? (
-              <div className="space-y-2 border-t-2 border-dashed border-frog-ink/20 pt-5">
-                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-frog-espresso">
-                  {t("aboutTitle")}
-                </h2>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-frog-ink/85 sm:text-base">
-                  {description}
-                </p>
-              </div>
+              <>
+                <PerforatedDivider notchClassName="bg-frog-cream" />
+                <div className="space-y-2 pt-2">
+                  <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-frog-espresso">
+                    {t("aboutTitle")}
+                  </h2>
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-frog-ink/85 sm:text-base">
+                    {description}
+                  </p>
+                </div>
+              </>
             ) : null}
           </div>
         </article>

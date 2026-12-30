@@ -1,21 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
   Download,
   FileJson,
+  Search,
   ShieldAlert,
   ShieldCheck,
   UserCog,
+  UserPlus,
+  X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
+  createStaffUserAction,
   exportMemberCndpAction,
   setStaffRoleAction,
 } from "@/app/actions/admin";
+import { FrogLogo } from "@/components/brand/frog-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,12 +33,14 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MoroccanPhoneInput } from "@/components/ui/moroccan-phone-input";
 import {
   ADMIN_STAFF_ROLES,
   type AdminStaffRole,
 } from "@/lib/admin/schemas";
 import type {
   AdminCndpExportResult,
+  AdminDirectoryUserRow,
   AdminErrorCode,
   AdminGovernanceSnapshot,
 } from "@/lib/admin/server";
@@ -42,6 +49,7 @@ import {
   formatCasablancaTime,
   formatMad,
 } from "@/lib/format";
+import { validateMoroccanPhone } from "@/lib/phone-ma";
 import { cn } from "@/lib/utils";
 
 interface GovernancePanelProps {
@@ -56,8 +64,10 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
   const router = useRouter();
   const t = useTranslations("admin.settings");
   const tCommon = useTranslations("admin.common");
+  const tOverview = useTranslations("admin.overview");
 
   // Staff role form state
+  const [roleUserSearch, setRoleUserSearch] = useState("");
   const [roleUserId, setRoleUserId] = useState("");
   const [roleStoreId, setRoleStoreId] = useState<string>("");
   const [roleName, setRoleName] = useState<AdminStaffRole>("barista");
@@ -68,7 +78,22 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
     message: string;
   } | null>(null);
 
+  // Create staff account form state
+  const [isCreateStaffOpen, setIsCreateStaffOpen] = useState(false);
+  const [newStaffFullName, setNewStaffFullName] = useState("");
+  const [newStaffEmail, setNewStaffEmail] = useState("");
+  const [newStaffPhone, setNewStaffPhone] = useState("");
+  const [newStaffPassword, setNewStaffPassword] = useState("");
+  const [newStaffRole, setNewStaffRole] = useState<AdminStaffRole>("barista");
+  const [newStaffStoreId, setNewStaffStoreId] = useState<string>("");
+  const [newStaffReason, setNewStaffReason] = useState("");
+  const [createStaffFeedback, setCreateStaffFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
   // CNDP export form state
+  const [cndpUserSearch, setCndpUserSearch] = useState("");
   const [cndpUserId, setCndpUserId] = useState("");
   const [cndpReason, setCndpReason] = useState("");
   const [cndpFeedback, setCndpFeedback] = useState<{
@@ -80,6 +105,42 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
   );
 
   const [isPending, startTransition] = useTransition();
+
+  const filteredRoleUsers = useMemo(() => {
+    const query = roleUserSearch.trim().toLowerCase();
+    if (!query) return snapshot.directoryUsers;
+    return snapshot.directoryUsers.filter((user) => {
+      if (user.userId === roleUserId) return true;
+      const haystack = [
+        user.fullName,
+        user.memberCode ?? "",
+        user.maskedPhone ?? "",
+        user.activeRoles.join(" "),
+        user.userId,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+  }, [roleUserId, roleUserSearch, snapshot.directoryUsers]);
+
+  const filteredCndpUsers = useMemo(() => {
+    const query = cndpUserSearch.trim().toLowerCase();
+    if (!query) return snapshot.directoryUsers;
+    return snapshot.directoryUsers.filter((user) => {
+      if (user.userId === cndpUserId) return true;
+      const haystack = [
+        user.fullName,
+        user.memberCode ?? "",
+        user.maskedPhone ?? "",
+        user.activeRoles.join(" "),
+        user.userId,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+  }, [cndpUserId, cndpUserSearch, snapshot.directoryUsers]);
 
   function mapErrorMessage(code: AdminErrorCode): string {
     if (code === "unauthorized") return tCommon("errorUnauthorized");
@@ -100,6 +161,117 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
     if (storeId === null) return t("staffRoles.globalStore");
     const store = snapshot.stores.find((s) => s.id === storeId);
     return store ? `${store.name} (#${store.id})` : `#${storeId}`;
+  }
+
+  function formatDirectoryUserLabel(user: AdminDirectoryUserRow): string {
+    const details = [user.memberCode, user.maskedPhone].filter(
+      (part): part is string => Boolean(part),
+    );
+    const rolesPart =
+      user.activeRoles.length > 0
+        ? ` (${user.activeRoles.map((r) => roleLabel(r)).join(", ")})`
+        : "";
+    if (details.length > 0) {
+      return `${user.fullName} — ${details.join(" · ")}${rolesPart}`;
+    }
+    return `${user.fullName}${rolesPart}`;
+  }
+
+  function handleCreateStaffSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCreateStaffFeedback(null);
+
+    const trimmedName = newStaffFullName.trim();
+    const trimmedEmail = newStaffEmail.trim().toLowerCase();
+    const trimmedPhone = newStaffPhone.trim();
+    const trimmedReason = newStaffReason.trim();
+
+    if (trimmedName.length < 2) {
+      setCreateStaffFeedback({
+        type: "error",
+        message: t("createStaff.validationName"),
+      });
+      return;
+    }
+
+    if (!trimmedEmail.includes("@") || trimmedEmail.length < 5) {
+      setCreateStaffFeedback({
+        type: "error",
+        message: t("createStaff.validationEmail"),
+      });
+      return;
+    }
+
+    if (trimmedPhone.length > 0 && !validateMoroccanPhone(trimmedPhone).valid) {
+      setCreateStaffFeedback({
+        type: "error",
+        message: t("createStaff.validationPhone"),
+      });
+      return;
+    }
+
+    if (newStaffPassword.length < 8) {
+      setCreateStaffFeedback({
+        type: "error",
+        message: t("createStaff.validationPassword"),
+      });
+      return;
+    }
+
+    if (trimmedReason.length < 3) {
+      setCreateStaffFeedback({
+        type: "error",
+        message: t("createStaff.validationReason"),
+      });
+      return;
+    }
+
+    const parsedStoreId =
+      newStaffStoreId.trim().length > 0
+        ? Number.parseInt(newStaffStoreId, 10)
+        : null;
+
+    startTransition(async () => {
+      const result = await createStaffUserAction({
+        fullName: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone.length > 0 ? trimmedPhone : undefined,
+        temporaryPassword: newStaffPassword,
+        role: newStaffRole,
+        storeId: Number.isFinite(parsedStoreId) ? parsedStoreId : null,
+        reason: trimmedReason,
+      });
+
+      if (!result.ok) {
+        setCreateStaffFeedback({
+          type: "error",
+          message:
+            result.error.code === "conflict"
+              ? t("createStaff.emailConflict")
+              : mapErrorMessage(result.error.code),
+        });
+        return;
+      }
+
+      setCreateStaffFeedback({
+        type: "success",
+        message: result.data.emailConfirmationPending
+          ? t("createStaff.createdPendingEmail", {
+              name: result.data.fullName,
+              role: roleLabel(result.data.role),
+            })
+          : t("createStaff.createdSuccess", {
+              name: result.data.fullName,
+              role: roleLabel(result.data.role),
+            }),
+      });
+      setNewStaffFullName("");
+      setNewStaffEmail("");
+      setNewStaffPhone("");
+      setNewStaffPassword("");
+      setNewStaffReason("");
+      router.refresh();
+    });
   }
 
   function handleStaffRoleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -201,14 +373,26 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <header className="space-y-1.5 border-b-2 border-frog-ink pb-5">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-frog-espresso">
-          {t("eyebrow")}
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-frog-ink">
-          {t("title")}
-        </h1>
-        <p className="max-w-2xl text-sm text-frog-espresso">{t("subtitle")}</p>
+      <header className="rounded-2xl border-2 border-frog-ink bg-frog-paper p-5 shadow-frog sm:p-6">
+        <div className="flex items-start gap-4">
+          <FrogLogo variant="icon" size="md" className="mt-0.5" />
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-frog-espresso">
+                {t("eyebrow")}
+              </p>
+              <Badge variant="espresso">
+                {tOverview("quickLinks.adminOnlyBadge")}
+              </Badge>
+            </div>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-frog-ink sm:text-3xl">
+              {t("title")}
+            </h1>
+            <p className="max-w-2xl text-sm text-frog-espresso">
+              {t("subtitle")}
+            </p>
+          </div>
+        </div>
       </header>
 
       {/* Mandatory Pre-Production MFA Warning */}
@@ -230,8 +414,244 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
         </div>
       </section>
 
-      {/* Section 1: Staff Roles */}
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      {/* Section 1: Staff Roles + Create Staff Account */}
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <h2 className="font-display text-lg font-bold text-frog-ink">
+              {t("staffRoles.sectionHeading")}
+            </h2>
+            <p className="text-xs text-frog-espresso sm:text-sm">
+              {t("staffRoles.sectionHint")}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant={isCreateStaffOpen ? "secondary" : "lime"}
+            size="sm"
+            className="min-h-10"
+            onClick={() => {
+              setCreateStaffFeedback(null);
+              setIsCreateStaffOpen((prev) => !prev);
+            }}
+          >
+            {isCreateStaffOpen ? (
+              <>
+                <X className="h-4 w-4" aria-hidden="true" />
+                {t("createStaff.closeCta")}
+              </>
+            ) : (
+              <>
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                {t("createStaff.openCta")}
+              </>
+            )}
+          </Button>
+        </div>
+
+        {/* Collapsible Create Staff User Form */}
+        {isCreateStaffOpen ? (
+          <Card className="border-2 border-frog-ink bg-frog-paper shadow-frog">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <UserPlus
+                  className="h-5 w-5 text-frog-forest"
+                  aria-hidden="true"
+                />
+                {t("createStaff.title")}
+              </CardTitle>
+              <CardDescription className="text-frog-espresso">
+                {t("createStaff.subtitle")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleCreateStaffSubmit} className="space-y-4">
+                <div aria-live="polite" className="min-h-0">
+                  {createStaffFeedback ? (
+                    <div
+                      role={
+                        createStaffFeedback.type === "error"
+                          ? "alert"
+                          : "status"
+                      }
+                      className={cn(
+                        "flex items-center gap-2 rounded-lg border-2 border-frog-ink px-3.5 py-2.5 text-xs font-medium sm:text-sm",
+                        createStaffFeedback.type === "success"
+                          ? "bg-frog-lime/40 text-frog-ink"
+                          : "bg-destructive/15 text-destructive",
+                      )}
+                    >
+                      {createStaffFeedback.type === "success" ? (
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <AlertTriangle
+                          className="h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{createStaffFeedback.message}</span>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-staff-fullname">
+                      {t("createStaff.fullNameLabel")}
+                    </Label>
+                    <Input
+                      id="new-staff-fullname"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      value={newStaffFullName}
+                      onChange={(e) => setNewStaffFullName(e.target.value)}
+                      placeholder={t("createStaff.fullNamePlaceholder")}
+                      className="border-2 border-frog-ink bg-frog-cream"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-staff-email">
+                      {t("createStaff.emailLabel")}
+                    </Label>
+                    <Input
+                      id="new-staff-email"
+                      type="email"
+                      required
+                      maxLength={160}
+                      value={newStaffEmail}
+                      onChange={(e) => setNewStaffEmail(e.target.value)}
+                      placeholder={t("createStaff.emailPlaceholder")}
+                      className="border-2 border-frog-ink bg-frog-cream"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-staff-phone">
+                      {t("createStaff.phoneLabel")}
+                    </Label>
+                    <MoroccanPhoneInput
+                      id="new-staff-phone"
+                      value={newStaffPhone}
+                      onChange={setNewStaffPhone}
+                      className="border-frog-ink"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-staff-password">
+                      {t("createStaff.passwordLabel")}
+                    </Label>
+                    <Input
+                      id="new-staff-password"
+                      type="password"
+                      required
+                      minLength={8}
+                      maxLength={128}
+                      autoComplete="new-password"
+                      value={newStaffPassword}
+                      onChange={(e) => setNewStaffPassword(e.target.value)}
+                      placeholder={t("createStaff.passwordPlaceholder")}
+                      className="border-2 border-frog-ink bg-frog-cream"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-staff-role">
+                      {t("createStaff.roleLabel")}
+                    </Label>
+                    <select
+                      id="new-staff-role"
+                      value={newStaffRole}
+                      onChange={(e) =>
+                        setNewStaffRole(e.target.value as AdminStaffRole)
+                      }
+                      className="flex h-10 w-full rounded-md border-2 border-frog-ink bg-frog-cream px-3 text-sm text-frog-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
+                    >
+                      {ADMIN_STAFF_ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {roleLabel(role)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-staff-store">
+                      {t("createStaff.storeLabel")}
+                    </Label>
+                    <select
+                      id="new-staff-store"
+                      value={newStaffStoreId}
+                      onChange={(e) => setNewStaffStoreId(e.target.value)}
+                      className="flex h-10 w-full rounded-md border-2 border-frog-ink bg-frog-cream px-3 text-sm text-frog-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
+                    >
+                      <option value="">
+                        {t("staffRoles.storeGlobalOption")}
+                      </option>
+                      {snapshot.stores.map((store) => (
+                        <option key={store.id} value={store.id}>
+                          {store.name} ({store.city})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-staff-reason">
+                      {t("createStaff.reasonLabel")}
+                    </Label>
+                    <Input
+                      id="new-staff-reason"
+                      required
+                      minLength={3}
+                      maxLength={240}
+                      value={newStaffReason}
+                      onChange={(e) => setNewStaffReason(e.target.value)}
+                      placeholder={t("createStaff.reasonPlaceholder")}
+                      className="border-2 border-frog-ink bg-frog-cream"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-frog-ink/15 pt-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-10"
+                    disabled={isPending}
+                    onClick={() => setIsCreateStaffOpen(false)}
+                  >
+                    {tCommon("cancel")}
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="lime"
+                    size="sm"
+                    className="min-h-10"
+                    disabled={isPending}
+                  >
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    {isPending
+                      ? t("createStaff.submittingCta")
+                      : t("createStaff.submitCta")}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="overflow-hidden bg-frog-paper xl:col-span-7">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -336,18 +756,41 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
                 </div>
               ) : null}
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="staff-user-id">
-                  {t("staffRoles.userIdLabel")}
+                  {t("staffRoles.userSelectLabel")}
                 </Label>
-                <Input
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-frog-espresso"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id="staff-user-search"
+                    type="search"
+                    value={roleUserSearch}
+                    onChange={(e) => setRoleUserSearch(e.target.value)}
+                    placeholder={t("staffRoles.userSearchPlaceholder")}
+                    aria-label={t("staffRoles.userSearchPlaceholder")}
+                    className="h-9 border-2 border-frog-ink/60 bg-frog-cream pl-8 text-xs"
+                  />
+                </div>
+                <select
                   id="staff-user-id"
                   required
                   value={roleUserId}
                   onChange={(e) => setRoleUserId(e.target.value)}
-                  placeholder={t("staffRoles.userIdPlaceholder")}
-                  className="border-2 border-frog-ink bg-frog-cream font-mono text-xs"
-                />
+                  className="flex h-10 w-full rounded-md border-2 border-frog-ink bg-frog-cream px-3 text-sm text-frog-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
+                >
+                  <option value="">
+                    {t("staffRoles.selectUserPlaceholder")}
+                  </option>
+                  {filteredRoleUsers.map((user) => (
+                    <option key={user.userId} value={user.userId}>
+                      {formatDirectoryUserLabel(user)}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -430,6 +873,7 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
             </form>
           </CardContent>
         </Card>
+        </div>
       </section>
 
       {/* Section 2: Read-Only Loyalty Rules & Rewards */}
@@ -623,16 +1067,39 @@ export function GovernancePanel({ snapshot, locale }: GovernancePanelProps) {
             ) : null}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="cndp-user-id">{t("cndp.userIdLabel")}</Label>
-                <Input
+              <div className="space-y-2">
+                <Label htmlFor="cndp-user-id">
+                  {t("cndp.userSelectLabel")}
+                </Label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-frog-espresso"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id="cndp-user-search"
+                    type="search"
+                    value={cndpUserSearch}
+                    onChange={(e) => setCndpUserSearch(e.target.value)}
+                    placeholder={t("cndp.userSearchPlaceholder")}
+                    aria-label={t("cndp.userSearchPlaceholder")}
+                    className="h-9 border-2 border-frog-ink/60 bg-frog-cream pl-8 text-xs"
+                  />
+                </div>
+                <select
                   id="cndp-user-id"
                   required
                   value={cndpUserId}
                   onChange={(e) => setCndpUserId(e.target.value)}
-                  placeholder={t("cndp.userIdPlaceholder")}
-                  className="border-2 border-frog-ink bg-frog-cream font-mono text-xs"
-                />
+                  className="flex h-10 w-full rounded-md border-2 border-frog-ink bg-frog-cream px-3 text-sm text-frog-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
+                >
+                  <option value="">{t("cndp.selectUserPlaceholder")}</option>
+                  {filteredCndpUsers.map((user) => (
+                    <option key={user.userId} value={user.userId}>
+                      {formatDirectoryUserLabel(user)}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="space-y-1.5">

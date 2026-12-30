@@ -106,9 +106,9 @@ export default async function MemberWalletPage() {
     <div className="space-y-4">
       <Link
         href="/club"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-frog-ink hover:text-frog-forest"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-md text-sm font-semibold text-frog-ink hover:text-frog-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {t("backToClub")}
       </Link>
 

@@ -10,14 +10,17 @@ import {
   ArrowUpRight,
   Clock,
   Coffee,
+  Download,
   Gift,
   History,
   Info,
   Loader2,
+  Lock,
   QrCode,
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
+  Smile,
   Sparkles,
   Tag,
   XCircle,
@@ -27,6 +30,7 @@ import {
   releaseRewardHoldAction,
   reserveRewardHoldAction,
 } from "@/app/actions/loyalty";
+import { QrViewfinderFrame } from "@/components/brand/analog-motifs";
 import { FrogLogo } from "@/components/brand/frog-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -301,6 +305,41 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
     }
   }
 
+  function handleExportTxt() {
+    const lines = [
+      "FROG COFFEE CLUB — PUNCH LEDGER",
+      `Member ID: ${snapshot.memberCode}`,
+      `Available Points: ${snapshot.pointsAvailable} PTS`,
+      `Held Points: ${snapshot.pointsHeld} PTS`,
+      `Carry Forward: ${formatMad(snapshot.spendCarryCentimes, { locale })}`,
+      `Lifetime Earned: ${snapshot.lifetimePointsEarned} PTS`,
+      "Timezone: Africa/Casablanca",
+      "----------------------------------------",
+      ...snapshot.ledger.map((entry) => {
+        const delta =
+          entry.pointsDelta >= 0
+            ? `+${entry.pointsDelta}`
+            : `${entry.pointsDelta}`;
+        const date = formatCasablancaDate(entry.createdAt, locale);
+        const time = formatCasablancaTime(entry.createdAt, locale);
+        const reason = entry.reason ? ` — ${entry.reason}` : "";
+        return `[${date} ${time}] ${getLedgerTypeLabel(entry.entryType)}: ${delta} pts (Bal: ${entry.balanceAfter} pts)${reason}`;
+      }),
+    ];
+
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/plain;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `frog-ledger-${snapshot.memberCode.toLowerCase()}.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-6">
       {/* Page Header Strip */}
@@ -402,8 +441,8 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
           <div className="mt-5">
             <Button asChild variant="default" size="lg" className="w-full">
               <Link href="/club/card">
-                <QrCode className="h-4 w-4" />
-                {t("openQrPass")}
+                <QrCode className="h-4 w-4 text-frog-lime" aria-hidden="true" />
+                {t("redeemAtCounter")}
               </Link>
             </Button>
           </div>
@@ -548,18 +587,24 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
                 {/* Opaque QR Display (only present immediately after creation) */}
                 {displayedQrDataUrl ? (
                   <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-frog-ink bg-frog-cream p-4 text-center">
-                    <div className="rounded-lg border-2 border-frog-ink bg-frog-paper p-2.5 shadow-frog-sm">
-                      <Image
-                        src={displayedQrDataUrl}
-                        alt={t("holdQrAlt")}
-                        width={220}
-                        height={220}
-                        unoptimized
-                        className="h-[220px] w-[220px] max-w-full select-none"
-                      />
-                    </div>
+                    <QrViewfinderFrame
+                      variant="ink"
+                      showTopAccent
+                      className="max-w-[240px]"
+                    >
+                      <div className="aspect-square w-full max-w-[210px] rounded-lg border-2 border-frog-ink bg-frog-paper p-2 shadow-frog-sm">
+                        <Image
+                          src={displayedQrDataUrl}
+                          alt={t("holdQrAlt")}
+                          width={220}
+                          height={220}
+                          unoptimized
+                          className="h-full w-full select-none object-contain"
+                        />
+                      </div>
+                    </QrViewfinderFrame>
                     <Badge variant="outline">
-                      <ShieldCheck className="h-3 w-3 text-frog-forest" />
+                      <ShieldCheck className="h-3 w-3 text-frog-forest" aria-hidden="true" />
                       {t("opaqueQrBadge")}
                     </Badge>
                     <span className="inline-flex items-center rounded-full border-2 border-frog-ink bg-frog-lime px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-frog-ink">
@@ -678,15 +723,25 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
                 >
                   <CardHeader className="pb-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge variant={hasEnoughPoints ? "lime" : "outline"}>
-                        {t("pointsCost", { points: reward.pointsCost })}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant={hasEnoughPoints ? "lime" : "outline"}>
+                          {t("pointsCost", { points: reward.pointsCost })}
+                        </Badge>
+                        <Badge
+                          variant={hasEnoughPoints ? "sage" : "secondary"}
+                          className="font-mono text-[10px]"
+                        >
+                          {hasEnoughPoints
+                            ? t("perkReady")
+                            : t("perkNeedPoints", { points: pointsMissing })}
+                        </Badge>
+                      </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {reward.isDraft ? (
                           <Badge variant="secondary">{t("draftBadge")}</Badge>
                         ) : null}
                         <Badge variant="default">
-                          <Tag className="h-3 w-3" />
+                          <Tag className="h-3 w-3" aria-hidden="true" />
                           {t("discountLabel", {
                             amount: formatMad(reward.discountCentimes, {
                               locale,
@@ -757,17 +812,20 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
                       size="sm"
                       disabled={!canReserve}
                       onClick={() => handleReserveReward(reward)}
-                      className="w-full"
+                      className="min-h-10 w-full"
                     >
                       {isThisReserving ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                           {t("reserving")}
                         </>
                       ) : hasUnexpiredHold ? (
                         t("reserveBlockedByHold")
                       ) : !hasEnoughPoints ? (
-                        t("insufficientPoints")
+                        <>
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t("insufficientPoints")}
+                        </>
                       ) : (
                         t("reserveCta")
                       )}
@@ -784,7 +842,7 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
       <section aria-labelledby="punch-ledger-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <History className="h-5 w-5 text-frog-forest" />
+            <History className="h-5 w-5 text-frog-forest" aria-hidden="true" />
             <h2
               id="punch-ledger-heading"
               className="font-display text-xl font-bold uppercase tracking-tight text-frog-ink sm:text-2xl"
@@ -792,9 +850,21 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
               {t("ledgerTitle")}
             </h2>
           </div>
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-frog-espresso">
-            {t("ledgerImmutableBadge")}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-frog-espresso">
+              {t("ledgerImmutableBadge")}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportTxt}
+              className="min-h-9 font-mono text-xs uppercase"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("exportTxt")}
+            </Button>
+          </div>
         </div>
 
         <Card>
@@ -886,6 +956,19 @@ export function WalletDashboard({ snapshot, locale }: WalletDashboardProps) {
             </ul>
           )}
         </Card>
+
+        {/* Deadpan Verdict Strip (Stitch v2.1 Mockup #9) */}
+        <div className="flex items-center gap-3 rounded-2xl border-2 border-frog-ink bg-frog-paper p-4 shadow-frog-sm">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-frog-ink bg-frog-lime text-frog-ink"
+          >
+            <Smile className="h-5 w-5" />
+          </span>
+          <p className="font-serif text-sm font-medium italic text-frog-ink sm:text-base">
+            “{t("verdictQuote")}”
+          </p>
+        </div>
       </section>
     </div>
   );

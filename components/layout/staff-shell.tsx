@@ -1,17 +1,37 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { QrCode, ShieldCheck, TicketCheck } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Clock, LogOut, QrCode, ShieldCheck, TicketCheck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { signOutAction } from "@/app/actions/auth";
 import { FrogLogo } from "@/components/brand/frog-logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatCasablancaTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function StaffShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const rawLocale = useLocale();
+  const locale = rawLocale === "en" ? "en" : "fr";
   const tNav = useTranslations("staff.nav");
+  const tCommon = useTranslations("common");
+  const [casaClock, setCasaClock] = useState<string | null>(null);
+
+  useEffect(() => {
+    const updateClock = () => {
+      setCasaClock(formatCasablancaTime(new Date(), locale));
+    };
+    const initTimer = setTimeout(updateClock, 0);
+    const interval = setInterval(updateClock, 30_000);
+    return () => {
+      clearTimeout(initTimer);
+      clearInterval(interval);
+    };
+  }, [locale]);
 
   const navItems = [
     {
@@ -70,11 +90,28 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <span className="hidden items-center gap-1.5 rounded-md border border-frog-cream/25 bg-frog-ink/35 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-frog-lime md:inline-flex">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{casaClock ?? "--:--"}</span>
+            </span>
             <span className="hidden items-center gap-1.5 font-mono text-xs text-frog-sage xl:inline-flex">
               <ShieldCheck className="h-4 w-4 text-frog-lime" aria-hidden="true" />
               {tNav("httpsVerified")}
             </span>
             <LocaleSwitcher surface="dark" />
+            <form action={signOutAction}>
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                aria-label={tCommon("signOut")}
+                title={tCommon("signOut")}
+                className="min-h-9 border-frog-cream/40 bg-frog-ink/35 px-2.5 text-frog-cream shadow-none hover:border-frog-lime hover:bg-frog-ink/60 hover:text-frog-lime sm:px-3"
+              >
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{tCommon("signOut")}</span>
+              </Button>
+            </form>
           </div>
         </div>
 

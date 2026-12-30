@@ -20,7 +20,8 @@
     "card": "QR Pass",
     "staffDesk": "Staff Desk",
     "admin": "Admin",
-    "openMenu": "Open navigation menu"
+    "openMenu": "Open navigation menu",
+    "memberDispatchStrip": "33⅓ RPM · CLUB DISPATCH"
   },
   "footer": {
     "tagline": "Moroccan-founded specialty coffee, analog vinyl & creative club. Gauthier, Casablanca.",
@@ -202,7 +203,10 @@
     "backToClub": "Back to Club Home",
     "backToHome": "Home",
     "backToFrog": "Back to FROG Coffee Club",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "draftBadge": "Draft (D004)",
+    "counterOnlyBadge": "Counter only",
+    "casablancaTz": "Africa/Casablanca"
   },
   "auth": {
     "oauth": {
@@ -297,7 +301,45 @@
       "staffActiveTitle": "Staff Role Active",
       "staffRolesLabel": "Roles: {roles}",
       "staffOpenScanner": "Open Staff Counter",
-      "staffNextBadge": "Scanner opens in Phase 09"
+      "staffNextBadge": "Scanner opens in Phase 09",
+      "eyebrow": "SESSION // CLUB DISPATCH",
+      "bookingsCta": "My Bookings",
+      "statusActive": "ACTIVE",
+      "statusInactive": "INACTIVE",
+      "draftTierNote": "Standard membership · no VIP tier active (D009)",
+      "tabs": {
+        "ariaLabel": "Member space views",
+        "dispatch": "Club Dispatch",
+        "passport": "Coffee Passport"
+      },
+      "dispatch": {
+        "todaysCutEyebrow": "TODAY'S CUT // BARISTA SELECT",
+        "todaysCutTitle": "Featured at the Counter",
+        "viewMenuCta": "View Menu",
+        "counterOrderNote": "Available directly at the Gauthier counter",
+        "highlightsTitle": "Seasonal & Menu Highlights",
+        "merchTeaserEyebrow": "COUNTER MERCH // GAUTHIER",
+        "merchTeaserTitle": "FROG Merch Drop",
+        "merchTeaserBody": "Explore official FROG Coffee Club editions available in-store at Gauthier.",
+        "viewMerchCta": "View at Counter",
+        "analogFooter": "33⅓ RPM · ANALOG DISPATCH // GAUTHIER CASABLANCA"
+      },
+      "passport": {
+        "title": "Gauthier Coffee Passport",
+        "subtitle": "Real record of your verified counter visits and checked-in sessions.",
+        "visitsCount": "{count, plural, =0 {0 verified visit} =1 {1 verified visit} other {# verified visits}}",
+        "sheetProgress": "{current} / 8 stamps on this sheet",
+        "latestWindowNote": "{total} verified visits · Latest 8 stamps shown",
+        "draftNoBonusNote": "Real counter visits only · no unapproved tier or bonus active (D009)",
+        "claimedBadge": "STAMPED",
+        "lockedBadge": "OPEN",
+        "slotLabel": "Stamp #{number}",
+        "scanHint": "Scan QR at counter",
+        "saleVisitLabel": "Counter visit",
+        "workshopVisitLabel": "Workshop check-in",
+        "emptyTitle": "Your Coffee Passport is ready for its first stamp",
+        "emptyBody": "Present your Member QR Pass at the counter after a purchase or at a workshop check-in to record your first stamp."
+      }
     },
     "card": {
       "liveReady": "● LIVE ID READY",
@@ -313,7 +355,39 @@
       "expired": "Token expired — tap below to generate a fresh code",
       "rotate": "Rotate QR Code",
       "rotating": "Rotating…",
-      "footerStrip": "● LOW ENERGY. HIGH STANDARDS. // GAUTHIER CLUB"
+      "footerStrip": "● LOW ENERGY. HIGH STANDARDS. // GAUTHIER CLUB",
+      "memberStatusPill": "CLUB MEMBER",
+      "rateNote": "{points} pt / {amount} counter rate",
+      "draftBadge": "Draft (D004)",
+      "quote": "Points do not expire. Neither does the lethargy.",
+      "cassetteLabel": "CASSETTE C90 · SIDE A // GAUTHIER TAPES",
+      "cassetteRpm": "33⅓ RPM",
+      "walletCta": "Open Wallet & Perks",
+      "bookingsCta": "My Bookings",
+      "privileges": {
+        "title": "Member Privileges",
+        "activeBadge": "ACTIVE",
+        "draftBadge": "DRAFT D004",
+        "items": [
+          {
+            "title": "Counter Points Earn",
+            "desc": "Earn points on eligible purchases with automatic centime carry-forward.",
+            "status": "draft"
+          },
+          {
+            "title": "Menu & Merch Counter Holds",
+            "desc": "Reserve eligible rewards before checking out at Gauthier.",
+            "status": "draft"
+          },
+          {
+            "title": "Workshop & Session Passes",
+            "desc": "Book published sessions in one tap with instant digital entry tickets.",
+            "status": "active"
+          }
+        ]
+      },
+      "termsLink": "Privacy & Profile",
+      "helpLink": "Club Home"
     },
     "profile": {
       "title": "Member Profile",
@@ -385,6 +459,11 @@
       "reserveBlockedByHold": "Active hold in progress",
       "insufficientPoints": "Not enough points",
       "reserveCta": "Reserve",
+      "redeemAtCounter": "Redeem at Counter",
+      "exportTxt": "Export TXT",
+      "verdictQuote": "The frog is mildly impressed.",
+      "perkReady": "READY",
+      "perkNeedPoints": "NEED {points} PTS",
       "ledgerTitle": "Punch Ledger",
       "ledgerImmutableBadge": "IMMUTABLE LOG",
       "ledgerEmptyTitle": "No ledger entries yet",
@@ -441,6 +520,21 @@
       "reminderToggleHide": "Hide simulated reminder",
       "simulatedBadge": "Simulated notification · Local mode",
       "simulatedDisclaimer": "Local preview generated with zero external email sent.",
+      "ticketPass": {
+        "headerStrip": "SESSION PASS // CONFIRMATION",
+        "liveStub": "LIVE STUB",
+        "limitedEntry": "LIMITED ENTRY",
+        "locationPill": "GAUTHIER, CASABLANCA",
+        "dateTimeLabel": "DATE & TIME",
+        "attendeeLabel": "ATTENDEE",
+        "scanAtEntrance": "SCAN AT ENTRANCE // BARISTA TERMINAL",
+        "archiveFooter": "CASABLANCA CLUB ARCHIVE",
+        "paymentConfirmationLabel": "PAYMENT CONFIRMATION",
+        "payAtCounterRow": "Pay at Gauthier Counter",
+        "freeEntryRow": "Free Entry",
+        "showPassButton": "Show Session Pass",
+        "hidePassButton": "Hide Session Pass"
+      },
       "statuses": {
         "confirmed": "Confirmed",
         "attended": "Attended · Checked in",
@@ -717,7 +811,13 @@
       "title": "No items match your search",
       "body": "Try another keyword or reset your filters to browse the full published menu.",
       "reset": "Reset filters"
-    }
+    },
+    "tapsSectionEyebrow": "ON THE TAPS & PRESS",
+    "tapsSectionTitle": "On the Taps & Press",
+    "tapsSectionLoc": "CASABLANCA HQ",
+    "counterOnlyBadge": "COUNTER ONLY",
+    "conceptVisualBadge": "Concept Visual",
+    "featuredLotLabel": "GAUTHIER SPECIAL // COUNTER SELECT"
   },
   "events": {
     "header": {
@@ -744,7 +844,33 @@
       "seatsLeft": "{remaining} / {capacity} seats left",
       "payAtCounter": "Pay at counter",
       "viewDetails": "View workshop & book",
-      "timezoneNote": "Africa/Casablanca"
+      "timezoneNote": "Africa/Casablanca",
+      "claimSpot": "Claim Spot",
+      "listeningSession": "LISTENING ROOM SESSION",
+      "workshopSession": "WORKSHOP // GAUTHIER",
+      "bookNow": "Book Now",
+      "conceptVisual": "Concept Visual"
+    },
+    "views": {
+      "ariaLabel": "Workshop display mode",
+      "list": "List View",
+      "calendar": "Calendar"
+    },
+    "filters": {
+      "ariaLabel": "Filter workshops by pricing",
+      "all": "All ({count})",
+      "free": "Free",
+      "paid": "Paid"
+    },
+    "calendar": {
+      "title": "Monthly Calendar (Africa/Casablanca)",
+      "emptyMonth": "No published sessions in this month.",
+      "eventsOnDay": "{count, plural, =1 {1 session} other {# sessions}}"
+    },
+    "notice": {
+      "eyebrow": "CLUB NOTICE // GAUTHIER BYLAW",
+      "title": "House Notice",
+      "body": "Seat reservations confirm in one tap with your member pass. Paid workshops are settled directly at our Gauthier counter."
     },
     "detail": {
       "backToEvents": "Back to workshops",
@@ -787,6 +913,15 @@
       "simulatedTitle": "Confirmation preview",
       "simulatedDisclaimer": "No external email sent — locally generated preview.",
       "goToBookings": "View in My bookings",
+      "ticketHeader": "SESSION PASS // CONFIRMATION",
+      "limitedEntry": "LIMITED ENTRY",
+      "locationPill": "GAUTHIER, CASABLANCA",
+      "dateTimeLabel": "DATE & TIME",
+      "attendeeLabel": "ATTENDEE",
+      "archiveFooter": "CASABLANCA CLUB ARCHIVE",
+      "paymentConfirmationLabel": "PAYMENT CONFIRMATION",
+      "counterPayRow": "Pay at Gauthier Counter",
+      "freePayRow": "Free Entry",
       "errors": {
         "unauthorized": "An active FROG membership is required to reserve a workshop.",
         "conflict": "You already have a confirmed reservation for this workshop.",
@@ -853,7 +988,13 @@
       "body": "All published pieces are available exclusively in-store in Gauthier, Casablanca. Show your member QR code to the barista to earn points or redeem an eligible merch perk.",
       "cardCta": "Show my QR card",
       "joinCta": "Join the Club for free"
-    }
+    },
+    "featuredDropBadge": "FEATURED DROP",
+    "perkPriceLabel": "CLUB PERK: -{discount} from {minSpend}",
+    "counterPickupBadge": "COUNTER PICKUP ONLY · GAUTHIER",
+    "counterPickupTitle": "In-store pickup at our Gauthier counter",
+    "counterPickupBody": "No online checkout or shipping: pick up published pieces directly at our Gauthier café counter in Casablanca.",
+    "conceptVisualBadge": "Concept Visual"
   },
   "admin": {
     "nav": {
@@ -868,7 +1009,10 @@
       "events": "Events & Check-In",
       "catalog": "Menu & Merch",
       "audit": "Audit & Reconciliation",
-      "settings": "Roles, Rules & CNDP"
+      "settings": "Roles, Rules & CNDP",
+      "searchPlaceholder": "Search member (FROG-..., name)…",
+      "searchLabel": "Search a member",
+      "clockLabel": "Casablanca time"
     },
     "common": {
       "roleAdmin": "Admin",
@@ -921,8 +1065,69 @@
         "pointsRedeemed": "Points redeemed",
         "unreconciledSales": "Manual receipts to reconcile",
         "publishedEvents": "Published workshops",
-        "ledgerSourceNote": "Live figures computed from memberships, sales, loyalty_ledger, and events."
+        "ledgerSourceNote": "Live figures computed from memberships, sales, loyalty_ledger, and events.",
+        "activeClubMembers": "Active Club Members",
+        "totalMembersSub": "{total} total registered",
+        "pointsFlowTitle": "Points Issued / Redeemed",
+        "pointsFlowSub": "{earned} issued · {redeemed} redeemed",
+        "netBarSales": "Net Bar Sales (DH)",
+        "completedCountSub": "{count} completed sale(s)",
+        "unreconciledAlert": "{count} to reconcile",
+        "publishedSessionsTitle": "Published Sessions",
+        "openCheckInLink": "Open Check-In Desk →"
       },
+      "hero": {
+        "deckBadge": "33⅓ RPM · GAUTHIER HQ",
+        "shiftLabel": "Counter session · {date}",
+        "scanCta": "Scan Member QR Code",
+        "eyebrow": "DISPENSARY & AUDIO BAR // GAUTHIER CASABLANCA",
+        "title": "Barista Counter Operations & Analytics"
+      },
+      "chart": {
+        "eyebrow": "7-DAY ANALYTICS · AFRICA/CASABLANCA",
+        "title": "Weekly Transactions & Frog Point Liabilities",
+        "tabSales": "Sales (DH)",
+        "tabPoints": "Points Flow",
+        "emptyTitle": "No sales recorded in the last 7 days",
+        "emptyBody": "Daily bars will appear automatically once verified counter sales are recorded.",
+        "todayLabel": "Today",
+        "earnedLegend": "Points earned",
+        "redeemedLegend": "Points redeemed"
+      },
+      "calculator": {
+        "title": "Counter Discount Calculator",
+        "pointsLabel": "Simulated points",
+        "rebateLabel": "Estimated rebate",
+        "ruleHint": "Rate: {points} pt / {amount} · no stacking",
+        "draftBadge": "Draft D004",
+        "minSpendNote": "Min. spend {minSpend}",
+        "noRewardMatch": "No reward tier reached at this points level.",
+        "terminalActionsTitle": "Terminal Quick Actions"
+      },
+      "liveLedger": {
+        "title": "Live Scan & Transaction Ledger",
+        "subtitle": "Latest verified counter transactions (Casablanca time).",
+        "colTime": "Time",
+        "colMember": "Member",
+        "colSource": "Source",
+        "colPoints": "Points",
+        "colTotal": "Net paid",
+        "sourceManual": "Staff Manual",
+        "sourcePos": "Saphir POS",
+        "openAuditCta": "Open full audit",
+        "emptyTitle": "No recent transactions",
+        "emptyBody": "Verified counter sales will appear here in real time."
+      },
+      "upcomingSessions": {
+        "title": "Upcoming Club Sessions",
+        "subtitle": "Workshops and vinyl sessions scheduled in Gauthier.",
+        "seatsRatio": "{confirmed} / {capacity} seats",
+        "openCheckInCta": "Open Check-In",
+        "viewEventsCta": "Manage events",
+        "emptyTitle": "No sessions scheduled",
+        "emptyBody": "Create or publish a workshop to track capacity here."
+      },
+      "quote": "Points do not expire — and neither does our calm.",
       "quickLinks": {
         "title": "Administration domains",
         "subtitle": "Direct access to domain-isolated management views.",
@@ -964,6 +1169,62 @@
       "empty": {
         "title": "No members registered yet",
         "body": "FROG Coffee Club memberships will appear here as soon as members sign up."
+      },
+      "eyebrowDesk": "STAFF PROTOCOL // MEMBERSHIP DIRECTORY & AUDIT LEDGER",
+      "titleDesk": "Loyalty Ledger & Counter Redemption Desk",
+      "searchPlaceholder": "Search by FROG-... code, name, or masked phone…",
+      "searchLabel": "Filter member directory",
+      "directoryCapNotice": "Showing up to 200 matching members.",
+      "filters": {
+        "ariaLabel": "Filter members by status",
+        "all": "All ({count})",
+        "active": "Active",
+        "heldPoints": "With Held Points",
+        "negativeDebt": "Negative Debt Flag"
+      },
+      "queueTitle": "Member Queue",
+      "queueHeldBadge": "{count} held",
+      "queueDebtBadge": "-{count} debt",
+      "activeFocusBadge": "ACTIVE FOCUS",
+      "dossier": {
+        "noSelection": "Select a member from the queue to inspect their loyalty dossier.",
+        "maskedPhoneLabel": "Masked phone",
+        "joinedLabel": "Joined",
+        "tierDraftNote": "D009: Membership tiers remain draft (inactive)",
+        "scanCta": "Open Counter Scanner",
+        "refundCta": "Reversal / Refund",
+        "cndpCta": "CNDP Export"
+      },
+      "kpis": {
+        "currentPoints": "CURRENT FROG PTS",
+        "pointsHeld": "Points Held",
+        "heldSub": "Reserved at counter",
+        "spendCarry": "Spend Carry & Debt",
+        "negativeDebt": "Debt: {points} pts",
+        "lifetimeEarned": "Lifetime Earned",
+        "rateNote": "{points} pt / {amount}"
+      },
+      "simulator": {
+        "title": "Live Redemption Simulator (Read-Only)",
+        "subtitle": "Evaluates current member eligibility with zero ledger writes.",
+        "eligible": "Eligible",
+        "needsPoints": "Needs {points} pts",
+        "minSpend": "Min. {amount}",
+        "draftBadge": "Draft D004",
+        "empty": "No rewards configured."
+      },
+      "ledger": {
+        "title": "Transaction Audit Ledger",
+        "colTime": "Timestamp",
+        "colAction": "Action",
+        "colDelta": "Delta",
+        "colBalance": "Balance after",
+        "colReason": "Reason / Ref.",
+        "emptyTitle": "No ledger entries for this member",
+        "emptyBody": "No point movements have been recorded in the immutable ledger yet.",
+        "loading": "Loading audit ledger…",
+        "loadError": "Unable to load transaction history.",
+        "barcodeCaption": "GAUTHIER LEDGER"
       }
     },
     "catalog": {
@@ -1028,6 +1289,12 @@
       "title": "Events & Check-In",
       "subtitle": "Overview of all workshops (draft, published, cancelled, completed), live capacity, and quick staff check-in access.",
       "checkInCta": "Open Staff Check-In",
+      "createCta": "Create workshop",
+      "closeFormCta": "Close form",
+      "readOnlyNotice": "Read-only mode: creating, editing, publishing, and cancelling workshops is restricted to the Admin role.",
+      "previewPublicCta": "View public page",
+      "storeLabel": "Store",
+      "noStoreWarning": "No active store is available to create a workshop.",
       "count": "{count, plural, =0 {0 workshops} =1 {1 workshop} other {# workshops}}",
       "empty": {
         "title": "No workshops recorded",
@@ -1038,7 +1305,79 @@
       "capacityLabel": "Confirmed capacity",
       "priceLabel": "Price",
       "confirmedOfCapacity": "{confirmed} / {capacity} seats",
-      "slugLabel": "Slug"
+      "slugLabel": "Slug",
+      "actions": {
+        "edit": "Edit",
+        "publish": "Publish",
+        "unpublish": "Move to draft",
+        "cancelEvent": "Cancel",
+        "restoreDraft": "Restore to draft",
+        "updating": "Updating…",
+        "publishedSuccess": "Workshop published and visible on the public page.",
+        "draftSuccess": "Workshop moved to draft.",
+        "cancelledSuccess": "Workshop marked as cancelled.",
+        "auditPublish": "Quick publish workshop {slug}",
+        "auditDraft": "Quick move workshop {slug} to draft",
+        "auditCancel": "Quick cancel workshop {slug}",
+        "auditRestoreDraft": "Restore cancelled workshop {slug} to draft"
+      },
+      "form": {
+        "createTitle": "Create workshop",
+        "editTitle": "Edit workshop: {title}",
+        "subtitle": "Times use Africa/Casablanca local time and every mutation is logged in the immutable audit trail.",
+        "storeLabel": "Store",
+        "titleFrLabel": "Title (FR)",
+        "titleFrPlaceholder": "e.g., Atelier Cupping & Terroirs",
+        "titleEnLabel": "Title (EN)",
+        "titleEnPlaceholder": "e.g., Cupping & Origins Workshop",
+        "slugLabel": "Slug (kebab-case)",
+        "slugPlaceholder": "e.g., cupping-workshop-gauthier",
+        "slugHint": "Lowercase letters, numbers, and hyphens only (a-z, 0-9, -).",
+        "descriptionFrLabel": "Description (FR)",
+        "descriptionFrPlaceholder": "Describe the workshop agenda and details in French…",
+        "descriptionEnLabel": "Description (EN)",
+        "descriptionEnPlaceholder": "Describe the workshop agenda and details in English…",
+        "startsAtLabel": "Starts at (Africa/Casablanca)",
+        "endsAtLabel": "Ends at (Africa/Casablanca)",
+        "timezoneHint": "Reference timezone: Africa/Casablanca.",
+        "capacityLabel": "Max capacity (seats)",
+        "capacityConfirmedHint": "{confirmed} confirmed reservation(s): capacity cannot be set below this count.",
+        "priceMadLabel": "Counter price (MAD / DH)",
+        "priceMadPlaceholder": "0 or 120",
+        "priceMadHint": "0 = free, otherwise pay at counter — no online payment.",
+        "statusLabel": "Status",
+        "imageLabel": "Workshop image (optional)",
+        "imageHint": "Upload a PNG, JPEG, or WebP file (max 2 MB) or paste an HTTPS URL.",
+        "imageUploadCta": "Upload image",
+        "imageUploading": "Uploading…",
+        "imageRemoveCta": "Remove image",
+        "imagePathPlaceholder": "/uploads/events/... or https://...",
+        "imagePreviewLabel": "Live preview",
+        "imagePreviewAlt": "Workshop image preview",
+        "reasonLabel": "Audit reason (optional)",
+        "reasonPlaceholder": "e.g., Monthly Gauthier session schedule",
+        "submitCreate": "Create workshop",
+        "submitUpdate": "Save changes",
+        "savedCreateSuccess": "Workshop created and recorded in the audit log.",
+        "savedUpdateSuccess": "Workshop updated and recorded in the audit log."
+      },
+      "errors": {
+        "noStore": "Please select a valid store.",
+        "titleRequired": "Both FR and EN titles must be at least 2 characters long.",
+        "slugInvalid": "Slug must be kebab-case (lowercase letters, numbers, and hyphens, min. 2 characters).",
+        "descriptionRequired": "Both FR and EN descriptions must be at least 3 characters long.",
+        "datesRequired": "Please enter valid start and end dates and times.",
+        "endBeforeStart": "End date and time must be after start date and time.",
+        "capacityInvalid": "Capacity must be a whole number between 1 and 500.",
+        "capacityBelowConfirmed": "Capacity cannot be lower than the {confirmed} already confirmed reservations.",
+        "priceInvalid": "MAD price must be zero or a positive number (e.g., 0, 120, or 120.50).",
+        "slugConflict": "This slug is already used by another workshop. Choose a unique slug.",
+        "businessRule": "Action rejected by a business rule (check capacity against confirmed reservations).",
+        "imageTypeInvalid": "Unsupported format: only PNG, JPEG, and WebP images are allowed.",
+        "imageTooLarge": "The image exceeds the 2 MB maximum size limit.",
+        "imageUploadFailed": "Unable to upload the image. Check the file and try again.",
+        "imagePathInvalid": "Image path must be a safe relative path (/...) or an https:// URL."
+      }
     },
     "audit": {
       "eyebrow": "FINANCIAL CONTROL & TRACEABILITY",
@@ -1117,6 +1456,8 @@
         "body": "Before production launch (Phase 15), every account holding the admin role must have an active multi-factor authentication (MFA) factor enabled in Supabase Auth."
       },
       "staffRoles": {
+        "sectionHeading": "Team & Staff Access",
+        "sectionHint": "Create a new staff account or assign a role to an existing user.",
         "title": "Staff Roles (public.staff_roles)",
         "subtitle": "Permissions are read strictly from trusted database records (never JWT user_metadata). Anti-lockout guard active.",
         "empty": "No staff roles configured.",
@@ -1129,6 +1470,9 @@
         "formTitle": "Grant or update a staff role",
         "userIdLabel": "User UUID (auth.users)",
         "userIdPlaceholder": "00000000-0000-0000-0000-000000000000",
+        "userSelectLabel": "User",
+        "userSearchPlaceholder": "Filter by name, FROG-… code, or phone…",
+        "selectUserPlaceholder": "Choose a user…",
         "storeLabel": "Store (optional for Admin)",
         "storeGlobalOption": "Global (no store restriction)",
         "roleLabel": "Assigned role",
@@ -1138,7 +1482,34 @@
         "submitCta": "Save staff role",
         "submittingCta": "Saving…",
         "savedSuccess": "Staff role updated and logged in audit_events.",
-        "validationError": "Please enter a valid UUID and an audit reason of at least 3 characters."
+        "validationError": "Please select a user and enter an audit reason of at least 3 characters."
+      },
+      "createStaff": {
+        "openCta": "Create staff account",
+        "closeCta": "Close form",
+        "title": "Create a staff account",
+        "subtitle": "Creates the Supabase Auth login account and immediately assigns the selected staff role (logged in audit_events).",
+        "fullNameLabel": "Full name",
+        "fullNamePlaceholder": "e.g., Salma B.",
+        "emailLabel": "Email address",
+        "emailPlaceholder": "you@casablanca.ma",
+        "phoneLabel": "Moroccan phone (optional)",
+        "passwordLabel": "Temporary password (min. 8 chars)",
+        "passwordPlaceholder": "Min. 8 characters",
+        "roleLabel": "Initial role",
+        "storeLabel": "Store",
+        "reasonLabel": "Audit reason",
+        "reasonPlaceholder": "e.g., New Gauthier barista hire",
+        "submitCta": "Create account & assign role",
+        "submittingCta": "Creating…",
+        "validationName": "Full name must be at least 2 characters.",
+        "validationEmail": "Please enter a valid email address.",
+        "validationPhone": "Invalid Moroccan phone number (9 digits after +212).",
+        "validationPassword": "Temporary password must be at least 8 characters.",
+        "validationReason": "An audit reason of at least 3 characters is required.",
+        "emailConflict": "This email address is already registered to an existing account.",
+        "createdSuccess": "Account created and {role} role assigned to {name}.",
+        "createdPendingEmail": "Account created and {role} role assigned to {name} (email confirmation pending before first sign-in)."
       },
       "loyaltyRules": {
         "title": "Loyalty Rules & Rewards (Read-only)",
@@ -1163,6 +1534,9 @@
         "subtitle": "Exports a member's full personal & loyalty record (profile, consents, membership, sales, ledger, reservations) strictly excluding token hashes and auth secrets.",
         "userIdLabel": "Target member UUID",
         "userIdPlaceholder": "00000000-0000-0000-0000-000000000000",
+        "userSelectLabel": "Target member",
+        "userSearchPlaceholder": "Filter by name, FROG-… code, or phone…",
+        "selectUserPlaceholder": "Choose a user…",
         "reasonLabel": "CNDP reason (required, ≥ 3 characters)",
         "reasonPlaceholder": "e.g., Loi 09-08 data access request verified at counter",
         "exportCta": "Generate JSON export",

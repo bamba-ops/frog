@@ -18,6 +18,7 @@ async function MemberBookingsStream() {
     <MemberBookingsList
       initialBookings={bookings}
       memberCode={member.membership.member_code}
+      memberName={member.profile.full_name}
       locale={rawLocale === "en" ? "en" : "fr"}
     />
   );

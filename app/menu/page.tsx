@@ -64,24 +64,32 @@ function MenuSkeleton() {
         </div>
       </div>
 
+      <div className="rounded-2xl border-2 border-frog-ink bg-frog-paper p-5 shadow-frog">
+        <div className="grid gap-5 lg:grid-cols-12">
+          <Skeleton className="h-48 rounded-xl bg-frog-sage/35 lg:col-span-5" />
+          <div className="space-y-3 lg:col-span-7">
+            <Skeleton className="h-4 w-36 bg-frog-sage/40" />
+            <Skeleton className="h-8 w-56 bg-frog-sage/50" />
+            <Skeleton className="h-4 w-full bg-frog-sage/30" />
+            <Skeleton className="h-10 w-full rounded-xl bg-frog-cream" />
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-5">
         <Skeleton className="h-8 w-52 bg-frog-sage/45" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((idx) => (
             <div
               key={idx}
-              className="space-y-4 rounded-xl border-2 border-frog-ink bg-frog-paper p-5 shadow-frog-sm"
+              className="space-y-4 rounded-xl border-2 border-frog-ink bg-frog-paper p-4 shadow-frog-sm"
             >
+              <Skeleton className="h-32 rounded-xl bg-frog-sage/30" />
               <div className="flex items-start justify-between gap-3">
                 <Skeleton className="h-6 w-36 bg-frog-sage/45" />
                 <Skeleton className="h-7 w-16 rounded-md bg-frog-sage/40" />
               </div>
               <Skeleton className="h-4 w-full bg-frog-sage/30" />
-              <Skeleton className="h-4 w-2/3 bg-frog-sage/25" />
-              <div className="flex gap-2 pt-2">
-                <Skeleton className="h-5 w-20 rounded-md bg-frog-sage/35" />
-                <Skeleton className="h-5 w-28 rounded-md bg-frog-sage/30" />
-              </div>
             </div>
           ))}
         </div>

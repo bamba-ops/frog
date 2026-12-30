@@ -20,7 +20,8 @@
     "card": "Carte QR",
     "staffDesk": "Comptoir Staff",
     "admin": "Administration",
-    "openMenu": "Ouvrir le menu"
+    "openMenu": "Ouvrir le menu",
+    "memberDispatchStrip": "33⅓ RPM · DÉPÊCHE DU CLUB"
   },
   "footer": {
     "tagline": "Café de spécialité, vinyles & club créatif fondé au Maroc. Gauthier, Casablanca.",
@@ -202,7 +203,10 @@
     "backToClub": "Retour à l'accueil Club",
     "backToHome": "Accueil",
     "backToFrog": "Retour à FROG Coffee Club",
-    "signOut": "Déconnexion"
+    "signOut": "Déconnexion",
+    "draftBadge": "Brouillon (D004)",
+    "counterOnlyBadge": "Comptoir uniquement",
+    "casablancaTz": "Africa/Casablanca"
   },
   "auth": {
     "oauth": {
@@ -297,7 +301,45 @@
       "staffActiveTitle": "Rôle Staff actif",
       "staffRolesLabel": "Rôles : {roles}",
       "staffOpenScanner": "Ouvrir le Comptoir Staff",
-      "staffNextBadge": "Scanner actif en Phase 09"
+      "staffNextBadge": "Scanner actif en Phase 09",
+      "eyebrow": "SESSION // DISPATCH DU CLUB",
+      "bookingsCta": "Mes réservations",
+      "statusActive": "ACTIF",
+      "statusInactive": "INACTIF",
+      "draftTierNote": "Adhésion standard · aucun palier VIP actif (D009)",
+      "tabs": {
+        "ariaLabel": "Affichage espace membre",
+        "dispatch": "Club Dispatch",
+        "passport": "Passeport Café"
+      },
+      "dispatch": {
+        "todaysCutEyebrow": "LA SÉLECTION DU JOUR // BARISTA",
+        "todaysCutTitle": "À la une au comptoir",
+        "viewMenuCta": "Voir le Menu",
+        "counterOrderNote": "Disponible directement au comptoir Gauthier",
+        "highlightsTitle": "Carte & Sélections de saison",
+        "merchTeaserEyebrow": "MERCH COMPTOIR // GAUTHIER",
+        "merchTeaserTitle": "Pièces & Objets FROG",
+        "merchTeaserBody": "Découvrez les éditions officielles FROG Coffee Club disponibles sur place à Gauthier.",
+        "viewMerchCta": "Voir au comptoir",
+        "analogFooter": "33⅓ RPM · DISPATCH ANALOGIQUE // GAUTHIER CASABLANCA"
+      },
+      "passport": {
+        "title": "Passeport Café Gauthier",
+        "subtitle": "Suivi réel de vos passages vérifiés au comptoir et ateliers validés.",
+        "visitsCount": "{count, plural, =0 {0 passage vérifié} =1 {1 passage vérifié} other {# passages vérifiés}}",
+        "sheetProgress": "{current} / 8 tampons sur cette planche",
+        "latestWindowNote": "{total} passages vérifiés · 8 derniers tampons affichés",
+        "draftNoBonusNote": "Passages réels uniquement · aucun palier ou bonus non approuvé actif (D009)",
+        "claimedBadge": "VALIDÉ",
+        "lockedBadge": "À VENIR",
+        "slotLabel": "Tampon #{number}",
+        "scanHint": "Scannez votre QR au comptoir",
+        "saleVisitLabel": "Passage comptoir",
+        "workshopVisitLabel": "Atelier validé",
+        "emptyTitle": "Votre Passeport Café attend son premier tampon",
+        "emptyBody": "Présentez votre Pass QR Membre au comptoir après un achat ou lors d'un atelier pour enregistrer votre premier tampon."
+      }
     },
     "card": {
       "liveReady": "● CARTE ACTIVE",
@@ -313,7 +355,39 @@
       "expired": "Code expiré — générez un nouveau QR ci-dessous",
       "rotate": "Renouveler le QR Code",
       "rotating": "Renouvellement…",
-      "footerStrip": "● LOW ENERGY. HIGH STANDARDS. // GAUTHIER CLUB"
+      "footerStrip": "● LOW ENERGY. HIGH STANDARDS. // GAUTHIER CLUB",
+      "memberStatusPill": "MEMBRE CLUB",
+      "rateNote": "{points} pt / {amount} au comptoir",
+      "draftBadge": "Brouillon (D004)",
+      "quote": "Les points n'expirent pas. La nonchalance non plus.",
+      "cassetteLabel": "CASSETTE C90 · FACE A // BANDES GAUTHIER",
+      "cassetteRpm": "33⅓ RPM",
+      "walletCta": "Ouvrir Wallet & Avantages",
+      "bookingsCta": "Mes réservations",
+      "privileges": {
+        "title": "Privilèges Membre",
+        "activeBadge": "ACTIF",
+        "draftBadge": "BROUILLON D004",
+        "items": [
+          {
+            "title": "Cumul Frog Points au comptoir",
+            "desc": "Gagnez des points sur chaque achat éligible avec report des centimes.",
+            "status": "draft"
+          },
+          {
+            "title": "Réservations Café & Merch",
+            "desc": "Bloquez vos récompenses avant passage en caisse à Gauthier.",
+            "status": "draft"
+          },
+          {
+            "title": "Billets Ateliers & Sessions",
+            "desc": "Réservez votre place en un clic et accédez à votre billet QR.",
+            "status": "active"
+          }
+        ]
+      },
+      "termsLink": "Confidentialité & Profil",
+      "helpLink": "Accueil Club"
     },
     "profile": {
       "title": "Profil Membre",
@@ -385,6 +459,11 @@
       "reserveBlockedByHold": "Réservation active en cours",
       "insufficientPoints": "Solde insuffisant",
       "reserveCta": "Réserver",
+      "redeemAtCounter": "Échanger au comptoir",
+      "exportTxt": "Exporter TXT",
+      "verdictQuote": "La grenouille est modérément impressionnée.",
+      "perkReady": "PRÊT",
+      "perkNeedPoints": "MANQUE {points} PTS",
       "ledgerTitle": "Historique des points",
       "ledgerImmutableBadge": "JOURNAL IMMUABLE",
       "ledgerEmptyTitle": "Aucune écriture pour le moment",
@@ -441,6 +520,21 @@
       "reminderToggleHide": "Masquer le rappel simulé",
       "simulatedBadge": "Notification simulée · Mode local",
       "simulatedDisclaimer": "Aperçu local généré sans aucun envoi d'e-mail externe.",
+      "ticketPass": {
+        "headerStrip": "BILLET SESSION // CONFIRMATION",
+        "liveStub": "SOUCHE ACTIVE",
+        "limitedEntry": "ENTRÉE LIMITÉE",
+        "locationPill": "GAUTHIER, CASABLANCA",
+        "dateTimeLabel": "DATE & HEURE",
+        "attendeeLabel": "PARTICIPANT",
+        "scanAtEntrance": "SCAN À L'ENTRÉE // TERMINAL BARISTA",
+        "archiveFooter": "ARCHIVE CLUB CASABLANCA",
+        "paymentConfirmationLabel": "CONFIRMATION DE RÈGLEMENT",
+        "payAtCounterRow": "À régler au comptoir Gauthier",
+        "freeEntryRow": "Entrée gratuite",
+        "showPassButton": "Afficher le billet",
+        "hidePassButton": "Masquer le billet"
+      },
       "statuses": {
         "confirmed": "Confirmée",
         "attended": "Présent · Validé",
@@ -717,7 +811,13 @@
       "title": "Aucun article ne correspond à votre recherche",
       "body": "Essayez un autre mot-clé ou réinitialisez les filtres pour parcourir toute la carte publiée.",
       "reset": "Réinitialiser les filtres"
-    }
+    },
+    "tapsSectionEyebrow": "SUR LE COMPTOIR & EN PRESSION",
+    "tapsSectionTitle": "La Carte Gauthier",
+    "tapsSectionLoc": "CASABLANCA HQ",
+    "counterOnlyBadge": "AU COMPTOIR UNIQUEMENT",
+    "conceptVisualBadge": "Visuel Concept",
+    "featuredLotLabel": "SÉLECTION DU COMPTOIR // GAUTHIER"
   },
   "events": {
     "header": {
@@ -738,13 +838,39 @@
       "ctaBookings": "Voir mes réservations",
       "ctaMenu": "Découvrir le menu"
     },
-    "card": {
+      "card": {
       "freeBadge": "Gratuit",
       "fullBadge": "Complet",
       "seatsLeft": "{remaining} / {capacity} places restantes",
       "payAtCounter": "Règlement au comptoir",
       "viewDetails": "Voir l'atelier & réserver",
-      "timezoneNote": "Africa/Casablanca"
+      "timezoneNote": "Africa/Casablanca",
+      "claimSpot": "Réserver ma place",
+      "listeningSession": "SESSION ÉCOUTE // GAUTHIER",
+      "workshopSession": "ATELIER // GAUTHIER",
+      "bookNow": "Réserver",
+      "conceptVisual": "Visuel Concept"
+    },
+    "views": {
+      "ariaLabel": "Mode d'affichage des ateliers",
+      "list": "Vue Liste",
+      "calendar": "Calendrier"
+    },
+    "filters": {
+      "ariaLabel": "Filtrer les ateliers par tarif",
+      "all": "Tous ({count})",
+      "free": "Gratuits",
+      "paid": "Payants"
+    },
+    "calendar": {
+      "title": "Calendrier mensuel (Africa/Casablanca)",
+      "emptyMonth": "Aucune session publiée ce mois-ci.",
+      "eventsOnDay": "{count, plural, =1 {1 session} other {# sessions}}"
+    },
+    "notice": {
+      "eyebrow": "NOTE DU CLUB // RÈGLEMENT GAUTHIER",
+      "title": "Règle du comptoir",
+      "body": "Les réservations se confirment en un clic avec votre pass membre. Règlement sur place à Gauthier pour les ateliers payants."
     },
     "detail": {
       "backToEvents": "Retour aux ateliers",
@@ -787,6 +913,15 @@
       "simulatedTitle": "Aperçu de la confirmation",
       "simulatedDisclaimer": "Aucun e-mail externe envoyé — aperçu généré localement.",
       "goToBookings": "Voir dans Mes réservations",
+      "ticketHeader": "BILLET SESSION // CONFIRMATION",
+      "limitedEntry": "ENTRÉE LIMITÉE",
+      "locationPill": "GAUTHIER, CASABLANCA",
+      "dateTimeLabel": "DATE & HEURE",
+      "attendeeLabel": "PARTICIPANT",
+      "archiveFooter": "ARCHIVE CLUB CASABLANCA",
+      "paymentConfirmationLabel": "CONFIRMATION DE RÈGLEMENT",
+      "counterPayRow": "À régler au comptoir Gauthier",
+      "freePayRow": "Entrée gratuite",
       "errors": {
         "unauthorized": "Une adhésion FROG active est requise pour réserver un atelier.",
         "conflict": "Vous disposez déjà d'une réservation confirmée pour cet atelier.",
@@ -853,7 +988,13 @@
       "body": "Toutes les pièces publiées sont disponibles uniquement sur place à Gauthier, Casablanca. Présentez votre QR code membre au barista pour cumuler vos points ou appliquer un avantage merch éligible.",
       "cardCta": "Afficher ma carte QR",
       "joinCta": "Rejoindre le Club gratuitement"
-    }
+    },
+    "featuredDropBadge": "DROP À LA UNE",
+    "perkPriceLabel": "AVANTAGE CLUB : -{discount} dès {minSpend}",
+    "counterPickupBadge": "RETRAIT COMPTOIR UNIQUEMENT · GAUTHIER",
+    "counterPickupTitle": "Retrait & essayage au comptoir Gauthier",
+    "counterPickupBody": "Aucune commande ni livraison en ligne : retrouvez chaque pièce publiée directement au café à Gauthier, Casablanca.",
+    "conceptVisualBadge": "Visuel Concept"
   },
   "admin": {
     "nav": {
@@ -868,7 +1009,10 @@
       "events": "Événements & Check-In",
       "catalog": "Menu & Merch",
       "audit": "Audit & Réconciliation",
-      "settings": "Rôles, Règles & CNDP"
+      "settings": "Rôles, Règles & CNDP",
+      "searchPlaceholder": "Rechercher un membre (FROG-..., nom)…",
+      "searchLabel": "Rechercher un membre",
+      "clockLabel": "Heure Casablanca"
     },
     "common": {
       "roleAdmin": "Admin",
@@ -921,8 +1065,69 @@
         "pointsRedeemed": "Points échangés",
         "unreconciledSales": "Reçus manuels à rapprocher",
         "publishedEvents": "Ateliers publiés",
-        "ledgerSourceNote": "Données temps réel issues de memberships, sales, loyalty_ledger et events."
+        "ledgerSourceNote": "Données temps réel issues de memberships, sales, loyalty_ledger et events.",
+        "activeClubMembers": "Membres Club actifs",
+        "totalMembersSub": "{total} inscrits au total",
+        "pointsFlowTitle": "Points émis / échangés",
+        "pointsFlowSub": "{earned} émis · {redeemed} échangés",
+        "netBarSales": "Ventes Nettes Bar (DH)",
+        "completedCountSub": "{count} vente(s) complétée(s)",
+        "unreconciledAlert": "{count} à rapprocher",
+        "publishedSessionsTitle": "Sessions publiées",
+        "openCheckInLink": "Ouvrir Check-In →"
       },
+      "hero": {
+        "deckBadge": "33⅓ RPM · GAUTHIER HQ",
+        "shiftLabel": "Session comptoir · {date}",
+        "scanCta": "Scanner un QR Membre",
+        "eyebrow": "DISPENSAIRE & BAR AUDIO // GAUTHIER CASABLANCA",
+        "title": "Opérations Comptoir Barista & Analytics"
+      },
+      "chart": {
+        "eyebrow": "ANALYSE 7 JOURS · AFRICA/CASABLANCA",
+        "title": "Transactions hebdomadaires & Flux Frog Points",
+        "tabSales": "Ventes (DH)",
+        "tabPoints": "Flux Points",
+        "emptyTitle": "Aucune vente sur les 7 derniers jours",
+        "emptyBody": "Les barres quotidiennes apparaîtront dès les premiers encaissements vérifiés.",
+        "todayLabel": "Auj.",
+        "earnedLegend": "Points émis",
+        "redeemedLegend": "Points échangés"
+      },
+      "calculator": {
+        "title": "Simulateur de remise comptoir",
+        "pointsLabel": "Points simulés",
+        "rebateLabel": "Remise estimée",
+        "ruleHint": "Barème : {points} pt / {amount} · non cumulable",
+        "draftBadge": "Brouillon D004",
+        "minSpendNote": "Achat min. {minSpend}",
+        "noRewardMatch": "Aucun palier atteint à ce seuil de points.",
+        "terminalActionsTitle": "Actions rapides terminal"
+      },
+      "liveLedger": {
+        "title": "Scans Live & Journal des Transactions",
+        "subtitle": "Derniers encaissements enregistrés au comptoir (horodatage Casablanca).",
+        "colTime": "Heure",
+        "colMember": "Membre",
+        "colSource": "Source",
+        "colPoints": "Points",
+        "colTotal": "Net payé",
+        "sourceManual": "Saisie Staff",
+        "sourcePos": "Saphir POS",
+        "openAuditCta": "Ouvrir l'audit complet",
+        "emptyTitle": "Aucune transaction récente",
+        "emptyBody": "Les ventes vérifiées au comptoir apparaîtront ici en temps réel."
+      },
+      "upcomingSessions": {
+        "title": "Prochaines Sessions du Club",
+        "subtitle": "Ateliers et sessions vinyles planifiés à Gauthier.",
+        "seatsRatio": "{confirmed} / {capacity} places",
+        "openCheckInCta": "Ouvrir Check-In",
+        "viewEventsCta": "Gérer les ateliers",
+        "emptyTitle": "Aucune session planifiée",
+        "emptyBody": "Créez ou publiez un atelier pour suivre le remplissage ici."
+      },
+      "quote": "Les points n'expirent pas — et le comptoir reste zen.",
       "quickLinks": {
         "title": "Domaines d'administration",
         "subtitle": "Accès direct aux modules isolés par domaine métier.",
@@ -964,6 +1169,62 @@
       "empty": {
         "title": "Aucun membre enregistré",
         "body": "Les adhésions FROG Coffee Club apparaîtront ici dès les premières inscriptions."
+      },
+      "eyebrowDesk": "PROTOCOLE STAFF // ANNUAIRE MEMBRES & REGISTRE AUDIT",
+      "titleDesk": "Registre Fidélité & Comptoir de Rachat",
+      "searchPlaceholder": "Rechercher par code FROG-..., nom ou téléphone masqué…",
+      "searchLabel": "Filtrer l'annuaire des membres",
+      "directoryCapNotice": "Affichage des 200 derniers membres correspondants.",
+      "filters": {
+        "ariaLabel": "Filtrer les membres par statut",
+        "all": "Tous ({count})",
+        "active": "Actifs",
+        "heldPoints": "Points réservés",
+        "negativeDebt": "Dette points"
+      },
+      "queueTitle": "File des membres",
+      "queueHeldBadge": "{count} réservés",
+      "queueDebtBadge": "-{count} dette",
+      "activeFocusBadge": "SÉLECTION ACTIVE",
+      "dossier": {
+        "noSelection": "Sélectionnez un membre dans la liste pour afficher son dossier fidélité.",
+        "maskedPhoneLabel": "Téléphone masqué",
+        "joinedLabel": "Inscrit le",
+        "tierDraftNote": "D009 : Paliers de statut en brouillon (non activés)",
+        "scanCta": "Ouvrir le Scanner Comptoir",
+        "refundCta": "Remboursement / Reversal",
+        "cndpCta": "Export CNDP"
+      },
+      "kpis": {
+        "currentPoints": "POINTS FROG DISPO.",
+        "pointsHeld": "Points réservés",
+        "heldSub": "Bloqués au comptoir",
+        "spendCarry": "Report & Dette",
+        "negativeDebt": "Dette : {points} pts",
+        "lifetimeEarned": "Cumul historique",
+        "rateNote": "{points} pt / {amount}"
+      },
+      "simulator": {
+        "title": "Simulateur de récompenses (Lecture seule)",
+        "subtitle": "Évalue l'éligibilité actuelle du membre sans aucune écriture au registre.",
+        "eligible": "Éligible",
+        "needsPoints": "Manque {points} pts",
+        "minSpend": "Min. {amount}",
+        "draftBadge": "Brouillon D004",
+        "empty": "Aucune récompense configurée."
+      },
+      "ledger": {
+        "title": "Journal d'audit des transactions",
+        "colTime": "Horodatage",
+        "colAction": "Opération",
+        "colDelta": "Variation",
+        "colBalance": "Solde après",
+        "colReason": "Motif / Réf.",
+        "emptyTitle": "Aucune écriture pour ce membre",
+        "emptyBody": "Aucun mouvement de points enregistré dans le journal immuable.",
+        "loading": "Chargement du journal d'audit…",
+        "loadError": "Impossible de charger l'historique des transactions.",
+        "barcodeCaption": "REGISTRE GAUTHIER"
       }
     },
     "catalog": {
@@ -1028,6 +1289,12 @@
       "title": "Événements & Check-In",
       "subtitle": "Vue globale de tous les ateliers (brouillons, publiés, annulés, terminés), remplissage temps réel et accès comptoir check-in.",
       "checkInCta": "Ouvrir Check-In Staff",
+      "createCta": "Créer un atelier",
+      "closeFormCta": "Fermer le formulaire",
+      "readOnlyNotice": "Mode lecture seule : la création, modification, publication et annulation des ateliers sont réservées au rôle Admin.",
+      "previewPublicCta": "Voir la page publique",
+      "storeLabel": "Boutique",
+      "noStoreWarning": "Aucune boutique active n'est disponible pour créer un atelier.",
       "count": "{count, plural, =0 {0 atelier} =1 {1 atelier} other {# ateliers}}",
       "empty": {
         "title": "Aucun atelier enregistré",
@@ -1038,7 +1305,79 @@
       "capacityLabel": "Capacité confirmée",
       "priceLabel": "Tarif",
       "confirmedOfCapacity": "{confirmed} / {capacity} places",
-      "slugLabel": "Slug"
+      "slugLabel": "Slug",
+      "actions": {
+        "edit": "Modifier",
+        "publish": "Publier",
+        "unpublish": "Passer en brouillon",
+        "cancelEvent": "Annuler",
+        "restoreDraft": "Repasser en brouillon",
+        "updating": "Mise à jour…",
+        "publishedSuccess": "Atelier publié et visible sur la page publique.",
+        "draftSuccess": "Atelier repassé en brouillon.",
+        "cancelledSuccess": "Atelier marqué comme annulé.",
+        "auditPublish": "Publication rapide de l'atelier {slug}",
+        "auditDraft": "Passage en brouillon de l'atelier {slug}",
+        "auditCancel": "Annulation de l'atelier {slug}",
+        "auditRestoreDraft": "Retour en brouillon de l'atelier annulé {slug}"
+      },
+      "form": {
+        "createTitle": "Créer un atelier",
+        "editTitle": "Modifier l'atelier : {title}",
+        "subtitle": "Les horaires sont interprétés en heure locale Africa/Casablanca et journalisés dans le registre d'audit.",
+        "storeLabel": "Boutique",
+        "titleFrLabel": "Titre (FR)",
+        "titleFrPlaceholder": "Ex : Atelier Cupping & Terroirs",
+        "titleEnLabel": "Titre (EN)",
+        "titleEnPlaceholder": "Ex : Cupping & Origins Workshop",
+        "slugLabel": "Slug (kebab-case)",
+        "slugPlaceholder": "ex-atelier-cupping-gauthier",
+        "slugHint": "Lettres minuscules, chiffres et tirets uniquement (a-z, 0-9, -).",
+        "descriptionFrLabel": "Description (FR)",
+        "descriptionFrPlaceholder": "Décrivez le programme, le déroulé et le niveau requis en français…",
+        "descriptionEnLabel": "Description (EN)",
+        "descriptionEnPlaceholder": "Describe the workshop agenda and details in English…",
+        "startsAtLabel": "Début (Africa/Casablanca)",
+        "endsAtLabel": "Fin (Africa/Casablanca)",
+        "timezoneHint": "Fuseau horaire de référence : Africa/Casablanca.",
+        "capacityLabel": "Capacité maximale (places)",
+        "capacityConfirmedHint": "{confirmed} réservation(s) confirmée(s) : la capacité ne peut pas être inférieure à ce nombre.",
+        "priceMadLabel": "Tarif au comptoir (MAD / DH)",
+        "priceMadPlaceholder": "0 ou 120",
+        "priceMadHint": "0 = gratuit, sinon paiement au comptoir — aucun paiement en ligne.",
+        "statusLabel": "Statut",
+        "imageLabel": "Image de l'atelier (optionnelle)",
+        "imageHint": "Téléversez un fichier PNG, JPEG ou WebP (max. 2 Mo) ou collez une URL HTTPS.",
+        "imageUploadCta": "Téléverser une image",
+        "imageUploading": "Téléversement…",
+        "imageRemoveCta": "Retirer l'image",
+        "imagePathPlaceholder": "/uploads/events/... ou https://...",
+        "imagePreviewLabel": "Aperçu en direct",
+        "imagePreviewAlt": "Aperçu de l'image de l'atelier",
+        "reasonLabel": "Motif d'audit (optionnel)",
+        "reasonPlaceholder": "Ex : Planification session mensuelle Gauthier",
+        "submitCreate": "Créer l'atelier",
+        "submitUpdate": "Enregistrer les modifications",
+        "savedCreateSuccess": "Atelier créé et consigné dans le journal d'audit.",
+        "savedUpdateSuccess": "Atelier mis à jour et consigné dans le journal d'audit."
+      },
+      "errors": {
+        "noStore": "Veuillez sélectionner une boutique valide.",
+        "titleRequired": "Les titres FR et EN doivent contenir au moins 2 caractères.",
+        "slugInvalid": "Le slug doit être en kebab-case (lettres minuscules, chiffres et tirets, min. 2 caractères).",
+        "descriptionRequired": "Les descriptions FR et EN doivent contenir au moins 3 caractères.",
+        "datesRequired": "Veuillez renseigner une date et une heure de début et de fin valides.",
+        "endBeforeStart": "La date et l'heure de fin doivent être postérieures au début.",
+        "capacityInvalid": "La capacité doit être un entier compris entre 1 et 500.",
+        "capacityBelowConfirmed": "La capacité ne peut pas être inférieure aux {confirmed} réservations déjà confirmées.",
+        "priceInvalid": "Le tarif en MAD doit être un nombre positif ou nul (ex : 0, 120 ou 120,50).",
+        "slugConflict": "Ce slug est déjà utilisé par un autre atelier. Choisissez un identifiant unique.",
+        "businessRule": "Opération refusée par une règle métier (vérifiez la capacité face aux réservations confirmées).",
+        "imageTypeInvalid": "Format non supporté : utilisez uniquement PNG, JPEG ou WebP.",
+        "imageTooLarge": "L'image dépasse la taille maximale autorisée de 2 Mo.",
+        "imageUploadFailed": "Impossible de téléverser l'image. Vérifiez le fichier et réessayez.",
+        "imagePathInvalid": "Le chemin d'image doit être un chemin relatif sûr (/...) ou une URL https://."
+      }
     },
     "audit": {
       "eyebrow": "CONTRÔLE FINANCIER & TRAÇABILITÉ",
@@ -1117,6 +1456,8 @@
         "body": "Avant tout passage en production (Phase 15), chaque compte disposant du rôle admin doit disposer d'un second facteur (MFA) actif sur Supabase Auth."
       },
       "staffRoles": {
+        "sectionHeading": "Équipe & Accès Staff",
+        "sectionHint": "Créez un compte collaborateur ou attribuez un rôle à un utilisateur existant.",
         "title": "Rôles Staff (public.staff_roles)",
         "subtitle": "Les permissions sont lues exclusivement depuis la base de données (jamais depuis les métadonnées JWT). Protection anti-verrouillage active.",
         "empty": "Aucun rôle staff enregistré.",
@@ -1129,6 +1470,9 @@
         "formTitle": "Attribuer ou modifier un rôle staff",
         "userIdLabel": "UUID Utilisateur (auth.users)",
         "userIdPlaceholder": "00000000-0000-0000-0000-000000000000",
+        "userSelectLabel": "Utilisateur",
+        "userSearchPlaceholder": "Filtrer par nom, code FROG-… ou téléphone…",
+        "selectUserPlaceholder": "Choisir un utilisateur…",
         "storeLabel": "Boutique (optionnel pour Admin)",
         "storeGlobalOption": "Global (aucune boutique spécifique)",
         "roleLabel": "Rôle attribué",
@@ -1138,7 +1482,34 @@
         "submitCta": "Enregistrer le rôle",
         "submittingCta": "Enregistrement…",
         "savedSuccess": "Rôle staff mis à jour et consigné dans audit_events.",
-        "validationError": "Veuillez fournir un UUID valide et un motif d'au moins 3 caractères."
+        "validationError": "Veuillez sélectionner un utilisateur et saisir un motif d'au moins 3 caractères."
+      },
+      "createStaff": {
+        "openCta": "Créer un compte staff",
+        "closeCta": "Fermer le formulaire",
+        "title": "Créer un compte collaborateur",
+        "subtitle": "Crée le compte de connexion Supabase Auth et attribue immédiatement le rôle staff sélectionné (journalisé dans audit_events).",
+        "fullNameLabel": "Nom complet",
+        "fullNamePlaceholder": "Ex : Salma B.",
+        "emailLabel": "Adresse e-mail",
+        "emailPlaceholder": "vous@casablanca.ma",
+        "phoneLabel": "Téléphone marocain (optionnel)",
+        "passwordLabel": "Mot de passe temporaire (min. 8 car.)",
+        "passwordPlaceholder": "Min. 8 caractères",
+        "roleLabel": "Rôle initial",
+        "storeLabel": "Boutique",
+        "reasonLabel": "Motif d'audit",
+        "reasonPlaceholder": "Ex : Embauche barista Gauthier",
+        "submitCta": "Créer le compte et attribuer le rôle",
+        "submittingCta": "Création en cours…",
+        "validationName": "Le nom complet doit contenir au moins 2 caractères.",
+        "validationEmail": "Veuillez saisir une adresse e-mail valide.",
+        "validationPhone": "Le numéro marocain saisi est invalide (9 chiffres après +212).",
+        "validationPassword": "Le mot de passe temporaire doit contenir au moins 8 caractères.",
+        "validationReason": "Un motif d'audit d'au moins 3 caractères est obligatoire.",
+        "emailConflict": "Cette adresse e-mail est déjà utilisée par un compte existant.",
+        "createdSuccess": "Compte créé et rôle {role} attribué à {name}.",
+        "createdPendingEmail": "Compte créé et rôle {role} attribué à {name} (confirmation d'e-mail en attente avant la première connexion)."
       },
       "loyaltyRules": {
         "title": "Règles de fidélité & Récompenses (Lecture seule)",
@@ -1163,6 +1534,9 @@
         "subtitle": "Extrait le dossier complet d'un membre (profil, consentements, adhésion, ventes, ledger, réservations) sans aucun hash de token ni secret d'authentification.",
         "userIdLabel": "UUID du membre concerné",
         "userIdPlaceholder": "00000000-0000-0000-0000-000000000000",
+        "userSelectLabel": "Membre concerné",
+        "userSearchPlaceholder": "Filtrer par nom, code FROG-… ou téléphone…",
+        "selectUserPlaceholder": "Choisir un utilisateur…",
         "reasonLabel": "Motif CNDP (obligatoire, ≥ 3 caractères)",
         "reasonPlaceholder": "Ex : Demande d'accès Loi 09-08 vérifiée au comptoir",
         "exportCta": "Générer l'export JSON",

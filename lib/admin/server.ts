@@ -1,16 +1,32 @@
+import { createClient as createSupabaseJsClient } from "@supabase/supabase-js";
 import {
   requireStaffRole,
   type MemberContext,
   type StaffRoleName,
 } from "@/lib/auth/session";
+import { CASA_TIMEZONE } from "@/lib/format";
+import {
+  DRAFT_LOYALTY_RULE_D004,
+  mapLoyaltyRuleRow,
+  mapRewardRow,
+} from "@/lib/loyalty/rules";
+import type { LoyaltyRuleConfig, RewardConfig } from "@/lib/loyalty/schemas";
+import { normalizeMoroccanPhone } from "@/lib/phone-ma";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import {
+  adminCreateStaffUserInputSchema,
   adminExportCndpInputSchema,
+  adminMemberLedgerInputSchema,
   adminSetStaffRoleInputSchema,
+  adminUpsertEventInputSchema,
+  type AdminCreateStaffUserInput,
+  type AdminEventStatus,
   type AdminExportCndpInput,
+  type AdminMemberLedgerInput,
   type AdminSetStaffRoleInput,
   type AdminStaffRole,
+  type AdminUpsertEventInput,
 } from "./schemas";
 
 export type AdminSupabaseClient = Awaited<ReturnType<typeof createClient>>;
@@ -63,6 +79,57 @@ export interface AdminOverviewSnapshot {
   actorRole: StaffRoleName;
   isAdmin: boolean;
   kpis: AdminOverviewKpis;
+}
+
+export interface AdminDailySeriesPoint {
+  dateKey: string;
+  netSalesCentimes: number;
+  pointsEarned: number;
+  pointsRedeemed: number;
+  salesCount: number;
+  isToday: boolean;
+}
+
+export interface AdminOverviewRecentSale {
+  id: number;
+  membershipId: number;
+  memberCode: string;
+  memberFullName: string;
+  externalReceiptId: string;
+  source: string;
+  status: string;
+  netPaidCentimes: number;
+  pointsEarned: number;
+  pointsRedeemed: number;
+  createdAt: string;
+}
+
+export interface AdminOverviewRichData {
+  dailySeries: AdminDailySeriesPoint[];
+  recentSales: AdminOverviewRecentSale[];
+  upcomingEvents: AdminEventRow[];
+  effectiveRule: LoyaltyRuleConfig;
+  rewards: RewardConfig[];
+}
+
+export interface AdminMemberLedgerEntry {
+  id: number;
+  entryType: string;
+  pointsDelta: number;
+  balanceAfter: number;
+  carryAfterCentimes: number;
+  ruleVersionId: number;
+  saleId: number | null;
+  refundId: number | null;
+  redemptionHoldId: number | null;
+  reason: string;
+  createdAt: string;
+}
+
+export interface AdminMembersDeskExtras {
+  rewards: RewardConfig[];
+  effectiveRule: LoyaltyRuleConfig;
+  initialLedger: AdminMemberLedgerEntry[];
 }
 
 export interface AdminMemberRow {
@@ -131,12 +198,15 @@ export interface AdminEventRow {
   slug: string;
   titleFr: string;
   titleEn: string;
+  descriptionFr: string;
+  descriptionEn: string;
   startsAt: string;
   endsAt: string;
   capacity: number;
   confirmedCount: number;
   priceCentimes: number;
   status: string;
+  imagePath: string | null;
   createdAt: string;
 }
 
@@ -144,6 +214,7 @@ export interface AdminEventsSnapshot {
   actorRole: StaffRoleName;
   isAdmin: boolean;
   events: AdminEventRow[];
+  stores: AdminStoreRow[];
 }
 
 export interface AdminStaffRoleRow {
@@ -196,13 +267,44 @@ export interface AdminStoreRow {
   isActive: boolean;
 }
 
+export interface AdminDirectoryUserRow {
+  userId: string;
+  fullName: string;
+  memberCode: string | null;
+  maskedPhone: string | null;
+  activeRoles: StaffRoleName[];
+}
+
 export interface AdminGovernanceSnapshot {
   actorRole: StaffRoleName;
   isAdmin: boolean;
   staffRoles: AdminStaffRoleRow[];
+  directoryUsers: AdminDirectoryUserRow[];
   loyaltyRuleVersions: AdminRuleVersionRow[];
   rewards: AdminRewardRow[];
   stores: AdminStoreRow[];
+}
+
+export interface AdminCreateStaffUserResult {
+  userId: string;
+  fullName: string;
+  role: AdminStaffRole;
+  storeId: number | null;
+  emailConfirmationPending: boolean;
+}
+
+export interface AdminCreateStaffUserDeps extends AdminServerDeps {
+  signUpUser?: (params: {
+    email: string;
+    password: string;
+    fullName: string;
+    phone: string | null;
+  }) => Promise<{
+    userId: string | null;
+    alreadyExists: boolean;
+    emailConfirmationPending: boolean;
+    errorMessage: string | null;
+  }>;
 }
 
 export interface AdminSetStaffRoleResult {
@@ -255,6 +357,25 @@ interface AdminGovernanceRpcClient {
     args: {
       p_user_id: string;
       p_reason: string;
+    },
+  ): Promise<{ data: unknown; error: unknown }>;
+  rpc(
+    fn: "admin_upsert_event",
+    args: {
+      p_id: number | null;
+      p_store_id: number;
+      p_slug: string;
+      p_title_fr: string;
+      p_title_en: string;
+      p_description_fr: string;
+      p_description_en: string;
+      p_starts_at: string;
+      p_ends_at: string;
+      p_capacity: number;
+      p_price_centimes: number;
+      p_status: AdminEventStatus;
+      p_reason: string | null;
+      p_image_path: string | null;
     },
   ): Promise<{ data: unknown; error: unknown }>;
 }
@@ -465,6 +586,101 @@ export function computeAdminOverviewKpis(
   };
 }
 
+function formatCasablancaIsoDateKey(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: CASA_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+function buildCasablanca7DayWindow(now = new Date()): {
+  series: AdminDailySeriesPoint[];
+  byKey: Map<string, AdminDailySeriesPoint>;
+  querySinceIso: string;
+} {
+  const todayKey = formatCasablancaIsoDateKey(now);
+  const [yStr, mStr, dStr] = todayKey.split("-");
+  const y = Number.parseInt(yStr ?? "2026", 10);
+  const m = Number.parseInt(mStr ?? "1", 10);
+  const d = Number.parseInt(dStr ?? "1", 10);
+
+  const series: AdminDailySeriesPoint[] = [];
+  const byKey = new Map<string, AdminDailySeriesPoint>();
+
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const anchor = new Date(Date.UTC(y, m - 1, d - offset, 12, 0, 0));
+    const dateKey = anchor.toISOString().slice(0, 10);
+    const point: AdminDailySeriesPoint = {
+      dateKey,
+      netSalesCentimes: 0,
+      pointsEarned: 0,
+      pointsRedeemed: 0,
+      salesCount: 0,
+      isToday: offset === 0,
+    };
+    series.push(point);
+    byKey.set(dateKey, point);
+  }
+
+  const querySinceIso = new Date(Date.UTC(y, m - 1, d - 7, 0, 0, 0)).toISOString();
+  return { series, byKey, querySinceIso };
+}
+
+function pickEffectiveRule(
+  rows: readonly Tables<"loyalty_rule_versions">[],
+): LoyaltyRuleConfig {
+  const active = rows.find((row) => row.status === "active");
+  if (active) {
+    return mapLoyaltyRuleRow(active);
+  }
+  const draft = rows.find((row) => row.status === "draft");
+  if (draft) {
+    return mapLoyaltyRuleRow(draft);
+  }
+  return DRAFT_LOYALTY_RULE_D004;
+}
+
+function mapAdminEventRow(
+  row: Pick<
+    Tables<"events">,
+    | "id"
+    | "store_id"
+    | "slug"
+    | "title_fr"
+    | "title_en"
+    | "description_fr"
+    | "description_en"
+    | "starts_at"
+    | "ends_at"
+    | "capacity"
+    | "confirmed_count"
+    | "price_centimes"
+    | "status"
+    | "image_path"
+    | "created_at"
+  >,
+): AdminEventRow {
+  return {
+    id: row.id,
+    storeId: row.store_id,
+    slug: row.slug,
+    titleFr: row.title_fr,
+    titleEn: row.title_en,
+    descriptionFr: row.description_fr,
+    descriptionEn: row.description_en,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    capacity: row.capacity,
+    confirmedCount: row.confirmed_count,
+    priceCentimes: row.price_centimes,
+    status: row.status,
+    imagePath: row.image_path ?? null,
+    createdAt: row.created_at,
+  };
+}
+
 /**
  * Loads strictly ledger- and table-backed KPIs for `/admin`.
  * Restricted to `manager` and `admin`.
@@ -538,11 +754,157 @@ export async function getAdminOverviewSnapshot(
 }
 
 /**
+ * Loads rich operational series, recent verified sales, upcoming sessions,
+ * effective loyalty rule, and rewards for `/admin` (Stitch v2.1 overview).
+ * Restricted to `manager` and `admin`.
+ */
+export async function getAdminOverviewRichData(
+  deps?: AdminServerDeps,
+): Promise<AdminOverviewRichData> {
+  const getStaff = deps?.requireStaffRole ?? requireStaffRole;
+  const getClient = deps?.createClient ?? createClient;
+
+  const ctx = await getStaff(["manager", "admin"]);
+  if (!hasManagerOrAdminRole(ctx.staffRoles)) {
+    throw new Error("Manager or Admin role required");
+  }
+
+  const supabase = await getClient();
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const window7d = buildCasablanca7DayWindow(now);
+
+  const [
+    salesWindowRes,
+    recentSalesRes,
+    upcomingEventsRes,
+    rulesRes,
+    rewardsRes,
+  ] = await Promise.all([
+    supabase
+      .from("sales")
+      .select(
+        "status, net_paid_centimes, points_earned, points_redeemed, created_at",
+      )
+      .gte("created_at", window7d.querySinceIso)
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("sales")
+      .select(
+        "id, membership_id, external_receipt_id, source, status, net_paid_centimes, points_earned, points_redeemed, created_at, memberships(member_code, profiles(full_name))",
+      )
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(10),
+    supabase
+      .from("events")
+      .select(
+        "id, store_id, slug, title_fr, title_en, description_fr, description_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, image_path, created_at",
+      )
+      .gte("starts_at", nowIso)
+      .order("starts_at", { ascending: true })
+      .limit(6),
+    supabase
+      .from("loyalty_rule_versions")
+      .select("*")
+      .order("version_number", { ascending: false })
+      .limit(10),
+    supabase
+      .from("rewards")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true })
+      .limit(20),
+  ]);
+
+  if (
+    salesWindowRes.error ||
+    recentSalesRes.error ||
+    upcomingEventsRes.error ||
+    rulesRes.error ||
+    rewardsRes.error
+  ) {
+    throw new Error("Unable to load admin overview analytics");
+  }
+
+  for (const row of salesWindowRes.data ?? []) {
+    if (row.status === "voided" || row.status === "refunded") {
+      continue;
+    }
+    const dayKey = formatCasablancaIsoDateKey(new Date(row.created_at));
+    const bucket = window7d.byKey.get(dayKey);
+    if (!bucket) {
+      continue;
+    }
+    bucket.netSalesCentimes += Math.trunc(row.net_paid_centimes);
+    bucket.pointsEarned += Math.max(0, Math.trunc(row.points_earned));
+    bucket.pointsRedeemed += Math.max(0, Math.trunc(row.points_redeemed));
+    bucket.salesCount += 1;
+  }
+
+  const recentSales: AdminOverviewRecentSale[] = (
+    recentSalesRes.data ?? []
+  ).map((row) => {
+    const membershipRaw = Array.isArray(row.memberships)
+      ? row.memberships[0]
+      : row.memberships;
+    const profileRaw = membershipRaw?.profiles
+      ? Array.isArray(membershipRaw.profiles)
+        ? membershipRaw.profiles[0]
+        : membershipRaw.profiles
+      : null;
+
+    return {
+      id: row.id,
+      membershipId: row.membership_id,
+      memberCode: membershipRaw?.member_code ?? `#${row.membership_id}`,
+      memberFullName: profileRaw?.full_name ?? "FROG Member",
+      externalReceiptId: row.external_receipt_id,
+      source: row.source,
+      status: row.status,
+      netPaidCentimes: row.net_paid_centimes,
+      pointsEarned: row.points_earned,
+      pointsRedeemed: row.points_redeemed,
+      createdAt: row.created_at,
+    };
+  });
+
+  let eventRows = upcomingEventsRes.data ?? [];
+  if (eventRows.length === 0) {
+    const fallbackEventsRes = await supabase
+      .from("events")
+      .select(
+        "id, store_id, slug, title_fr, title_en, description_fr, description_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, image_path, created_at",
+      )
+      .order("starts_at", { ascending: false })
+      .limit(6);
+
+    if (!fallbackEventsRes.error && fallbackEventsRes.data) {
+      eventRows = fallbackEventsRes.data;
+    }
+  }
+
+  const effectiveRule = pickEffectiveRule(rulesRes.data ?? []);
+  const rewards = (rewardsRes.data ?? []).map(mapRewardRow);
+
+  return {
+    dailySeries: window7d.series,
+    recentSales,
+    upcomingEvents: eventRows.map(mapAdminEventRow),
+    effectiveRule,
+    rewards,
+  };
+}
+
+/**
  * Loads member profiles, memberships, and loyalty balances with minimal PII
  * (phone masked as `***XXXX`). Restricted to `manager` and `admin`.
  */
 export async function getAdminMembersSnapshot(
   deps?: AdminServerDeps,
+  options?: { query?: string },
 ): Promise<AdminMembersSnapshot> {
   const getStaff = deps?.requireStaffRole ?? requireStaffRole;
   const getClient = deps?.createClient ?? createClient;
@@ -556,11 +918,26 @@ export async function getAdminMembersSnapshot(
   const isAdmin = hasAdminRole(ctx.staffRoles);
   const supabase = await getClient();
 
-  const { data, error } = await supabase
+  const rawQuery = options?.query?.trim() ?? "";
+  const sanitizedMemberCodePrefix = rawQuery.replace(/[^a-zA-Z0-9-]/g, "");
+
+  let queryBuilder = supabase
     .from("memberships")
     .select(
       "id, user_id, member_code, status, tier_label, joined_at, profiles(full_name, phone, preferred_locale), loyalty_accounts(points_available, points_held, lifetime_points_earned, spend_carry_centimes, negative_debt_points)",
-    )
+    );
+
+  if (
+    sanitizedMemberCodePrefix.length >= 2 &&
+    /^frog-/i.test(sanitizedMemberCodePrefix)
+  ) {
+    queryBuilder = queryBuilder.ilike(
+      "member_code",
+      `%${sanitizedMemberCodePrefix}%`,
+    );
+  }
+
+  const { data, error } = await queryBuilder
     .order("joined_at", { ascending: false })
     .limit(200);
 
@@ -598,6 +975,152 @@ export async function getAdminMembersSnapshot(
     actorRole,
     isAdmin,
     members,
+  };
+}
+
+/**
+ * Loads bounded, minimal-projection `loyalty_ledger` audit entries for a given
+ * membership ID (strictly excluding `actor_id`, `idempotency_key`, and PII).
+ * Restricted to `manager` and `admin`.
+ */
+export async function getAdminMemberAuditLedger(
+  input: AdminMemberLedgerInput,
+  deps?: AdminServerDeps,
+): Promise<AdminActionResult<AdminMemberLedgerEntry[]>> {
+  const parsed = adminMemberLedgerInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: validationError(
+        parsed.error.issues[0]?.message ?? "Invalid membership ID",
+      ),
+    };
+  }
+
+  const getStaff = deps?.requireStaffRole ?? requireStaffRole;
+  const getClient = deps?.createClient ?? createClient;
+
+  const ctx = await getStaff(["manager", "admin"]);
+  if (!hasManagerOrAdminRole(ctx.staffRoles)) {
+    return {
+      ok: false,
+      error: unauthorizedError(
+        "Manager or Admin role is required to inspect member audit ledgers.",
+      ),
+    };
+  }
+
+  const supabase = await getClient();
+  try {
+    const { data, error } = await supabase
+      .from("loyalty_ledger")
+      .select(
+        "id, entry_type, points_delta, balance_after, carry_after_centimes, rule_version_id, sale_id, refund_id, redemption_hold_id, reason, created_at",
+      )
+      .eq("membership_id", parsed.data.membershipId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(50);
+
+    if (error) {
+      return { ok: false, error: mapAdminError(error) };
+    }
+
+    const entries: AdminMemberLedgerEntry[] = (data ?? []).map((row) => ({
+      id: row.id,
+      entryType: row.entry_type,
+      pointsDelta: row.points_delta,
+      balanceAfter: row.balance_after,
+      carryAfterCentimes: row.carry_after_centimes,
+      ruleVersionId: row.rule_version_id,
+      saleId: row.sale_id,
+      refundId: row.refund_id,
+      redemptionHoldId: row.redemption_hold_id,
+      reason: row.reason,
+      createdAt: row.created_at,
+    }));
+
+    return { ok: true, data: entries };
+  } catch (error) {
+    return { ok: false, error: mapAdminError(error) };
+  }
+}
+
+/**
+ * Loads real DB `rewards`, `effectiveRule`, and initial member audit ledger
+ * for `/admin/members` Live Redemption Simulator and Transaction Audit Ledger.
+ * Restricted to `manager` and `admin`.
+ */
+export async function getAdminMembersDeskExtras(
+  initialMembershipId?: number | null,
+  deps?: AdminServerDeps,
+): Promise<AdminMembersDeskExtras> {
+  const getStaff = deps?.requireStaffRole ?? requireStaffRole;
+  const getClient = deps?.createClient ?? createClient;
+
+  const ctx = await getStaff(["manager", "admin"]);
+  if (!hasManagerOrAdminRole(ctx.staffRoles)) {
+    throw new Error("Manager or Admin role required");
+  }
+
+  const supabase = await getClient();
+  const hasInitialId =
+    typeof initialMembershipId === "number" &&
+    Number.isInteger(initialMembershipId) &&
+    initialMembershipId > 0;
+
+  const [rulesRes, rewardsRes, ledgerRes] = await Promise.all([
+    supabase
+      .from("loyalty_rule_versions")
+      .select("*")
+      .order("version_number", { ascending: false })
+      .limit(10),
+    supabase
+      .from("rewards")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true })
+      .limit(20),
+    hasInitialId
+      ? supabase
+          .from("loyalty_ledger")
+          .select(
+            "id, entry_type, points_delta, balance_after, carry_after_centimes, rule_version_id, sale_id, refund_id, redemption_hold_id, reason, created_at",
+          )
+          .eq("membership_id", initialMembershipId)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .limit(50)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  if (rulesRes.error || rewardsRes.error || ledgerRes.error) {
+    throw new Error("Unable to load admin members desk extras");
+  }
+
+  const effectiveRule = pickEffectiveRule(rulesRes.data ?? []);
+  const rewards = (rewardsRes.data ?? []).map(mapRewardRow);
+  const initialLedger: AdminMemberLedgerEntry[] = (ledgerRes.data ?? []).map(
+    (row) => ({
+      id: row.id,
+      entryType: row.entry_type,
+      pointsDelta: row.points_delta,
+      balanceAfter: row.balance_after,
+      carryAfterCentimes: row.carry_after_centimes,
+      ruleVersionId: row.rule_version_id,
+      saleId: row.sale_id,
+      refundId: row.refund_id,
+      redemptionHoldId: row.redemption_hold_id,
+      reason: row.reason,
+      createdAt: row.created_at,
+    }),
+  );
+
+  return {
+    rewards,
+    effectiveRule,
+    initialLedger,
   };
 }
 
@@ -697,37 +1220,40 @@ export async function getAdminEventsSnapshot(
   const isAdmin = hasAdminRole(ctx.staffRoles);
   const supabase = await getClient();
 
-  const { data, error } = await supabase
-    .from("events")
-    .select(
-      "id, store_id, slug, title_fr, title_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, created_at",
-    )
-    .order("starts_at", { ascending: false })
-    .order("id", { ascending: false });
+  const [eventsRes, storesRes] = await Promise.all([
+    supabase
+      .from("events")
+      .select(
+        "id, store_id, slug, title_fr, title_en, description_fr, description_en, starts_at, ends_at, capacity, confirmed_count, price_centimes, status, image_path, created_at",
+      )
+      .order("starts_at", { ascending: false })
+      .order("id", { ascending: false }),
+    supabase
+      .from("stores")
+      .select("id, slug, name, city, timezone, is_active")
+      .eq("is_active", true)
+      .order("id", { ascending: true }),
+  ]);
 
-  if (error) {
+  if (eventsRes.error || storesRes.error) {
     throw new Error("Unable to load admin events snapshot");
   }
 
-  const events: AdminEventRow[] = (data ?? []).map((row) => ({
+  const events: AdminEventRow[] = (eventsRes.data ?? []).map(mapAdminEventRow);
+  const stores: AdminStoreRow[] = (storesRes.data ?? []).map((row) => ({
     id: row.id,
-    storeId: row.store_id,
     slug: row.slug,
-    titleFr: row.title_fr,
-    titleEn: row.title_en,
-    startsAt: row.starts_at,
-    endsAt: row.ends_at,
-    capacity: row.capacity,
-    confirmedCount: row.confirmed_count,
-    priceCentimes: row.price_centimes,
-    status: row.status,
-    createdAt: row.created_at,
+    name: row.name,
+    city: row.city,
+    timezone: row.timezone,
+    isActive: row.is_active,
   }));
 
   return {
     actorRole,
     isAdmin,
     events,
+    stores,
   };
 }
 
@@ -749,37 +1275,45 @@ export async function getAdminGovernanceSnapshot(
 
   const supabase = await getClient();
 
-  const [staffRolesRes, profilesRes, rulesRes, rewardsRes, storesRes] =
-    await Promise.all([
-      supabase
-        .from("staff_roles")
-        .select(
-          "id, user_id, store_id, role, is_active, granted_by, created_at, updated_at",
-        )
-        .order("created_at", { ascending: false }),
-      supabase.from("profiles").select("id, full_name"),
-      supabase
-        .from("loyalty_rule_versions")
-        .select(
-          "id, version_number, status, spend_step_centimes, points_per_step, carry_remainder, max_rewards_per_sale, allow_stacking, points_expiry_months, notes, activated_at, created_at",
-        )
-        .order("version_number", { ascending: false }),
-      supabase
-        .from("rewards")
-        .select(
-          "id, code, title_fr, title_en, points_cost, discount_centimes, min_eligible_spend_centimes, eligible_scopes, is_active, is_draft, sort_order",
-        )
-        .order("sort_order", { ascending: true })
-        .order("id", { ascending: true }),
-      supabase
-        .from("stores")
-        .select("id, slug, name, city, timezone, is_active")
-        .order("id", { ascending: true }),
-    ]);
+  const [
+    staffRolesRes,
+    profilesRes,
+    membershipsRes,
+    rulesRes,
+    rewardsRes,
+    storesRes,
+  ] = await Promise.all([
+    supabase
+      .from("staff_roles")
+      .select(
+        "id, user_id, store_id, role, is_active, granted_by, created_at, updated_at",
+      )
+      .order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, full_name, phone"),
+    supabase.from("memberships").select("user_id, member_code"),
+    supabase
+      .from("loyalty_rule_versions")
+      .select(
+        "id, version_number, status, spend_step_centimes, points_per_step, carry_remainder, max_rewards_per_sale, allow_stacking, points_expiry_months, notes, activated_at, created_at",
+      )
+      .order("version_number", { ascending: false }),
+    supabase
+      .from("rewards")
+      .select(
+        "id, code, title_fr, title_en, points_cost, discount_centimes, min_eligible_spend_centimes, eligible_scopes, is_active, is_draft, sort_order",
+      )
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true }),
+    supabase
+      .from("stores")
+      .select("id, slug, name, city, timezone, is_active")
+      .order("id", { ascending: true }),
+  ]);
 
   if (
     staffRolesRes.error ||
     profilesRes.error ||
+    membershipsRes.error ||
     rulesRes.error ||
     rewardsRes.error ||
     storesRes.error
@@ -790,6 +1324,11 @@ export async function getAdminGovernanceSnapshot(
   const profileNameById = new Map<string, string>();
   for (const profile of profilesRes.data ?? []) {
     profileNameById.set(profile.id, profile.full_name);
+  }
+
+  const memberCodeByUserId = new Map<string, string>();
+  for (const membership of membershipsRes.data ?? []) {
+    memberCodeByUserId.set(membership.user_id, membership.member_code);
   }
 
   const staffRoles: AdminStaffRoleRow[] = (staffRolesRes.data ?? []).map(
@@ -805,6 +1344,28 @@ export async function getAdminGovernanceSnapshot(
       updatedAt: row.updated_at,
     }),
   );
+
+  const activeRolesByUserId = new Map<string, StaffRoleName[]>();
+  for (const sr of staffRoles) {
+    if (!sr.isActive) {
+      continue;
+    }
+    const existing = activeRolesByUserId.get(sr.userId) ?? [];
+    if (!existing.includes(sr.role)) {
+      existing.push(sr.role);
+    }
+    activeRolesByUserId.set(sr.userId, existing);
+  }
+
+  const directoryUsers: AdminDirectoryUserRow[] = (profilesRes.data ?? [])
+    .map((profile) => ({
+      userId: profile.id,
+      fullName: profile.full_name,
+      memberCode: memberCodeByUserId.get(profile.id) ?? null,
+      maskedPhone: maskPhone(profile.phone),
+      activeRoles: activeRolesByUserId.get(profile.id) ?? [],
+    }))
+    .sort((a, b) => a.fullName.localeCompare(b.fullName));
 
   const loyaltyRuleVersions: AdminRuleVersionRow[] = (rulesRes.data ?? []).map(
     (row) => ({
@@ -852,6 +1413,7 @@ export async function getAdminGovernanceSnapshot(
     actorRole: "admin",
     isAdmin: true,
     staffRoles,
+    directoryUsers,
     loyaltyRuleVersions,
     rewards,
     stores,
@@ -997,6 +1559,283 @@ export async function exportMemberCndpDataForAdmin(
       sales: toRecordArray(data.sales),
       loyaltyLedger: toRecordArray(data.loyalty_ledger),
       eventReservations: toRecordArray(data.event_reservations),
+    },
+  };
+}
+
+/**
+ * Creates or updates an event/workshop via `admin_upsert_event` with immutable
+ * audit logging. Strictly restricted to `admin`.
+ */
+export async function upsertEventForAdmin(
+  input: AdminUpsertEventInput,
+  deps?: AdminServerDeps,
+): Promise<AdminActionResult<AdminEventRow>> {
+  const getStaff = deps?.requireStaffRole ?? requireStaffRole;
+  const getClient = deps?.createClient ?? createClient;
+
+  const ctx = await getStaff(["admin"]);
+  if (!hasAdminRole(ctx.staffRoles)) {
+    return {
+      ok: false,
+      error: unauthorizedError("Admin role is required to manage events."),
+    };
+  }
+
+  const parsed = adminUpsertEventInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: validationError(
+        parsed.error.issues[0]?.message ?? "Invalid event input",
+      ),
+    };
+  }
+
+  const supabase = await getClient();
+  const rpcClient = supabase as unknown as AdminGovernanceRpcClient;
+
+  let data: unknown;
+  let error: unknown;
+  try {
+    const rpcRes = await rpcClient.rpc("admin_upsert_event", {
+      p_id: parsed.data.id ?? null,
+      p_store_id: parsed.data.storeId,
+      p_slug: parsed.data.slug,
+      p_title_fr: parsed.data.titleFr,
+      p_title_en: parsed.data.titleEn,
+      p_description_fr: parsed.data.descriptionFr,
+      p_description_en: parsed.data.descriptionEn,
+      p_starts_at: parsed.data.startsAt,
+      p_ends_at: parsed.data.endsAt,
+      p_capacity: parsed.data.capacity,
+      p_price_centimes: parsed.data.priceCentimes,
+      p_status: parsed.data.status,
+      p_reason: parsed.data.reason ?? null,
+      p_image_path: parsed.data.imagePath,
+    });
+    data = rpcRes.data;
+    error = rpcRes.error;
+  } catch (err) {
+    return { ok: false, error: mapAdminError(err) };
+  }
+
+  if (error) {
+    return { ok: false, error: mapAdminError(error) };
+  }
+
+  if (!isPlainRecord(data) || typeof data.id !== "number") {
+    return {
+      ok: false,
+      error: {
+        code: "unknown",
+        message: "Invalid event response from server.",
+      },
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      id: data.id,
+      storeId:
+        typeof data.store_id === "number" ? data.store_id : parsed.data.storeId,
+      slug: typeof data.slug === "string" ? data.slug : parsed.data.slug,
+      titleFr:
+        typeof data.title_fr === "string" ? data.title_fr : parsed.data.titleFr,
+      titleEn:
+        typeof data.title_en === "string" ? data.title_en : parsed.data.titleEn,
+      descriptionFr:
+        typeof data.description_fr === "string"
+          ? data.description_fr
+          : parsed.data.descriptionFr,
+      descriptionEn:
+        typeof data.description_en === "string"
+          ? data.description_en
+          : parsed.data.descriptionEn,
+      startsAt:
+        typeof data.starts_at === "string"
+          ? data.starts_at
+          : parsed.data.startsAt,
+      endsAt:
+        typeof data.ends_at === "string" ? data.ends_at : parsed.data.endsAt,
+      capacity:
+        typeof data.capacity === "number" ? data.capacity : parsed.data.capacity,
+      confirmedCount:
+        typeof data.confirmed_count === "number" ? data.confirmed_count : 0,
+      priceCentimes:
+        typeof data.price_centimes === "number"
+          ? data.price_centimes
+          : parsed.data.priceCentimes,
+      status:
+        typeof data.status === "string" ? data.status : parsed.data.status,
+      imagePath:
+        typeof data.image_path === "string"
+          ? data.image_path
+          : data.image_path === null
+            ? null
+            : parsed.data.imagePath,
+      createdAt: typeof data.created_at === "string" ? data.created_at : "",
+    },
+  };
+}
+
+/**
+ * Creates a new staff account using an ephemeral publishable-key auth signup
+ * (never touching the admin's session cookies and never using privileged keys),
+ * then assigns the requested staff role via `admin_set_staff_role` with audit logging.
+ * Strictly restricted to `admin`.
+ */
+export async function createStaffUserForAdmin(
+  input: AdminCreateStaffUserInput,
+  deps?: AdminCreateStaffUserDeps,
+): Promise<AdminActionResult<AdminCreateStaffUserResult>> {
+  const getStaff = deps?.requireStaffRole ?? requireStaffRole;
+  const getClient = deps?.createClient ?? createClient;
+
+  const ctx = await getStaff(["admin"]);
+  if (!hasAdminRole(ctx.staffRoles)) {
+    return {
+      ok: false,
+      error: unauthorizedError("Admin role is required to create staff users."),
+    };
+  }
+
+  const parsed = adminCreateStaffUserInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: validationError(
+        parsed.error.issues[0]?.message ?? "Invalid staff account input",
+      ),
+    };
+  }
+
+  const normalizedPhone = normalizeMoroccanPhone(parsed.data.phone);
+
+  let signUpOutcome: {
+    userId: string | null;
+    alreadyExists: boolean;
+    emailConfirmationPending: boolean;
+    errorMessage: string | null;
+  };
+
+  try {
+    if (deps?.signUpUser) {
+      signUpOutcome = await deps.signUpUser({
+        email: parsed.data.email,
+        password: parsed.data.temporaryPassword,
+        fullName: parsed.data.fullName,
+        phone: normalizedPhone,
+      });
+    } else {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      if (!url || !publishableKey) {
+        return {
+          ok: false,
+          error: {
+            code: "unknown",
+            message: "Authentication service is not configured.",
+          },
+        };
+      }
+
+      const ephemeralClient = createSupabaseJsClient(url, publishableKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+      });
+
+      const { data, error } = await ephemeralClient.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.temporaryPassword,
+        options: {
+          data: {
+            full_name: parsed.data.fullName,
+            phone: normalizedPhone,
+          },
+        },
+      });
+
+      if (error) {
+        const isConflict =
+          error.code === "user_already_exists" ||
+          /already\s+(?:registered|exists)/i.test(error.message ?? "");
+        signUpOutcome = {
+          userId: null,
+          alreadyExists: isConflict,
+          emailConfirmationPending: false,
+          errorMessage: isConflict
+            ? "An account with this email already exists"
+            : "Unable to create staff account.",
+        };
+      } else {
+        const identities = data.user?.identities;
+        const alreadyExists =
+          Array.isArray(identities) && identities.length === 0;
+        signUpOutcome = {
+          userId: data.user?.id ?? null,
+          alreadyExists,
+          emailConfirmationPending: !data.session,
+          errorMessage: null,
+        };
+      }
+    }
+  } catch (err) {
+    return { ok: false, error: mapAdminError(err) };
+  }
+
+  if (signUpOutcome.alreadyExists) {
+    return {
+      ok: false,
+      error: {
+        code: "conflict",
+        message: "An account with this email already exists",
+      },
+    };
+  }
+
+  if (signUpOutcome.errorMessage || !signUpOutcome.userId) {
+    return {
+      ok: false,
+      error: {
+        code: "unknown",
+        message: "Unable to create staff account.",
+      },
+    };
+  }
+
+  const supabase = await getClient();
+  const rpcClient = supabase as unknown as AdminGovernanceRpcClient;
+
+  let roleError: unknown;
+  try {
+    const rpcRes = await rpcClient.rpc("admin_set_staff_role", {
+      p_user_id: signUpOutcome.userId,
+      p_store_id: parsed.data.storeId ?? null,
+      p_role: parsed.data.role,
+      p_is_active: true,
+      p_reason: parsed.data.reason,
+    });
+    roleError = rpcRes.error;
+  } catch (err) {
+    return { ok: false, error: mapAdminError(err) };
+  }
+
+  if (roleError) {
+    return { ok: false, error: mapAdminError(roleError) };
+  }
+
+  return {
+    ok: true,
+    data: {
+      userId: signUpOutcome.userId,
+      fullName: parsed.data.fullName,
+      role: parsed.data.role,
+      storeId: parsed.data.storeId ?? null,
+      emailConfirmationPending: signUpOutcome.emailConfirmationPending,
     },
   };
 }

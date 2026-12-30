@@ -26,6 +26,12 @@ const PROTECTED_ROUTES = [
   "/protected",
 ] as const;
 
+const FORBIDDEN_D007_TEXT =
+  /\b(apple\s*pay|google\s*pay|add\s+to\s+apple\s+wallet|save\s+to\s+google\s+wallet|ships\s+across\s+morocco|order\s*ahead|snag\s*drop|demo\s+paid|proceed\s+to\s+checkout|add\s+to\s+cart)\b|\+\s*add\b/i;
+
+const FORBIDDEN_D007_CONTROL =
+  /\b(apple\s*pay|google\s*pay|apple\s*wallet|google\s*wallet|checkout|shipping|delivery|livraison|panier|cart|order\s*ahead|snag\s*drop)\b|\+\s*add\b/i;
+
 async function assertNoHorizontalOverflow(page: Page, label: string) {
   await expect
     .poll(
@@ -181,8 +187,27 @@ test.describe("FROG Coffee Club MVP — E2E, Responsive, Security & Accessibilit
           await page.setViewportSize({ width: 1440, height: 900 });
         }
 
-        if (route === "/" || route === "/register") {
+        if (
+          route === "/" ||
+          route === "/menu" ||
+          route === "/events" ||
+          route === "/merch" ||
+          route === "/register"
+        ) {
           await assertLogoAIntegrity(page, route);
+        }
+
+        if (route === "/menu" || route === "/events" || route === "/merch") {
+          await expect(
+            page.locator("main"),
+            `D007 counter-only violation in text on ${route}`,
+          ).not.toContainText(FORBIDDEN_D007_TEXT);
+          await expect(
+            page.locator("main a, main button").filter({
+              hasText: FORBIDDEN_D007_CONTROL,
+            }),
+            `D007 forbidden checkout/cart/shipping control on ${route}`,
+          ).toHaveCount(0);
         }
 
         if (route === "/menu") {
@@ -210,6 +235,52 @@ test.describe("FROG Coffee Club MVP — E2E, Responsive, Security & Accessibilit
         }
 
         if (route === "/events") {
+          const viewGroup = page.getByRole("group", {
+            name: /Workshop display mode|Mode d'affichage des ateliers/i,
+          });
+          const viewButtons = viewGroup.locator("button[aria-pressed]");
+          await expect(viewButtons).toHaveCount(2);
+
+          const listButton = viewButtons.nth(0);
+          const calendarButton = viewButtons.nth(1);
+          await expect(listButton).toHaveAttribute("aria-pressed", "true");
+          await expect(calendarButton).toHaveAttribute("aria-pressed", "false");
+
+          await calendarButton.click();
+          await expect(calendarButton).toHaveAttribute("aria-pressed", "true");
+          await expect(listButton).toHaveAttribute("aria-pressed", "false");
+          await assertNoHorizontalOverflow(page, `${route} (calendar view)`);
+
+          const pricingGroup = page.getByRole("group", {
+            name: /Filter workshops by pricing|Filtrer les ateliers par tarif/i,
+          });
+          const pricingButtons = pricingGroup.locator("button[aria-pressed]");
+          await expect(pricingButtons).toHaveCount(3);
+
+          const allButton = pricingButtons.nth(0);
+          const freeButton = pricingButtons.nth(1);
+          const paidButton = pricingButtons.nth(2);
+
+          await expect(allButton).toHaveAttribute("aria-pressed", "true");
+
+          await freeButton.click();
+          await expect(freeButton).toHaveAttribute("aria-pressed", "true");
+          await expect(allButton).toHaveAttribute("aria-pressed", "false");
+
+          await paidButton.click();
+          await expect(paidButton).toHaveAttribute("aria-pressed", "true");
+          await expect(freeButton).toHaveAttribute("aria-pressed", "false");
+
+          await listButton.click();
+          await expect(listButton).toHaveAttribute("aria-pressed", "true");
+          await expect(calendarButton).toHaveAttribute("aria-pressed", "false");
+
+          await allButton.click();
+          await expect(allButton).toHaveAttribute("aria-pressed", "true");
+          await expect(paidButton).toHaveAttribute("aria-pressed", "false");
+
+          await assertNoHorizontalOverflow(page, `${route} (after toggles)`);
+
           const cards = page.locator("main article");
           if ((await cards.count()) === 0) {
             await expect(page.locator("#events-empty-heading")).toBeVisible();

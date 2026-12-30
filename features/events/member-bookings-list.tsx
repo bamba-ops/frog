@@ -12,11 +12,18 @@ import {
   Clock,
   Info,
   Loader2,
+  MapPin,
+  QrCode,
   Ticket,
   XCircle,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cancelEventReservationAction } from "@/app/actions/events";
+import {
+  AnalogBarcode,
+  PerforatedDivider,
+  QrViewfinderFrame,
+} from "@/components/brand/analog-motifs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,12 +46,14 @@ import {
 interface MemberBookingsListProps {
   initialBookings: MemberEventBookingSnapshot[];
   memberCode: string;
+  memberName?: string;
   locale: "fr" | "en";
 }
 
 export function MemberBookingsList({
   initialBookings,
   memberCode,
+  memberName,
   locale,
 }: MemberBookingsListProps) {
   const t = useTranslations("club.bookings");
@@ -54,6 +63,12 @@ export function MemberBookingsList({
     useState<MemberEventBookingSnapshot[]>(initialBookings);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [expandedReminderIds, setExpandedReminderIds] = useState<number[]>([]);
+  const [expandedPassIds, setExpandedPassIds] = useState<number[]>(() => {
+    const firstActive = initialBookings.find(
+      (item) => item.status === "confirmed" && item.ticket !== null,
+    );
+    return firstActive ? [firstActive.reservationId] : [];
+  });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -76,6 +91,14 @@ export function MemberBookingsList({
 
   function toggleReminder(reservationId: number) {
     setExpandedReminderIds((prev) =>
+      prev.includes(reservationId)
+        ? prev.filter((id) => id !== reservationId)
+        : [...prev, reservationId],
+    );
+  }
+
+  function toggleSessionPass(reservationId: number) {
+    setExpandedPassIds((prev) =>
       prev.includes(reservationId)
         ? prev.filter((id) => id !== reservationId)
         : [...prev, reservationId],
@@ -106,6 +129,7 @@ export function MemberBookingsList({
             : item,
         ),
       );
+      setExpandedPassIds((prev) => prev.filter((id) => id !== reservationId));
       setSuccessMessage(t("cancelledSuccess"));
       router.refresh();
     } catch {
@@ -233,10 +257,14 @@ export function MemberBookingsList({
               booking.paymentStatus === "free" ||
               booking.event?.priceCentimes === 0;
             const isConfirmed = booking.status === "confirmed";
+            const isAttended = booking.status === "attended";
+            const canShowPass =
+              (isConfirmed || isAttended) && booking.ticket !== null;
             const isCancelling = cancellingId === booking.reservationId;
             const reminderOpen = expandedReminderIds.includes(
               booking.reservationId,
             );
+            const passOpen = expandedPassIds.includes(booking.reservationId);
 
             const reminderPreview =
               reminderOpen && booking.event && booking.ticket
@@ -339,6 +367,21 @@ export function MemberBookingsList({
 
                   {/* Actions Row */}
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    {canShowPass ? (
+                      <Button
+                        type="button"
+                        variant={passOpen ? "default" : "lime"}
+                        size="sm"
+                        aria-expanded={passOpen}
+                        onClick={() => toggleSessionPass(booking.reservationId)}
+                      >
+                        <QrCode className="h-4 w-4" aria-hidden="true" />
+                        {passOpen
+                          ? t("ticketPass.hidePassButton")
+                          : t("ticketPass.showPassButton")}
+                      </Button>
+                    ) : null}
+
                     {booking.event && booking.event.status === "published" ? (
                       <Button asChild variant="outline" size="sm">
                         <Link href={`/events/${booking.event.slug}`}>
@@ -388,6 +431,149 @@ export function MemberBookingsList({
                       </Button>
                     ) : null}
                   </div>
+
+                  {/* Perforated Session Pass Ticket Stub (Stitch v2.1 Mockup #3, D007 strict) */}
+                  {canShowPass && passOpen && booking.ticket ? (
+                    <div className="space-y-2 pt-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-frog-espresso">
+                          {t("ticketPass.headerStrip")}
+                        </span>
+                        <Badge
+                          variant="lime"
+                          className="font-mono text-[10px] uppercase"
+                        >
+                          {t("ticketPass.liveStub")}
+                        </Badge>
+                      </div>
+
+                      <div className="overflow-hidden rounded-2xl border-2 border-frog-ink bg-frog-cream shadow-frog-sm">
+                        <div className="space-y-2.5 border-b-2 border-frog-ink bg-frog-forest p-4 text-frog-cream sm:p-5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <Badge
+                              variant="lime"
+                              className="font-mono text-[10px] uppercase"
+                            >
+                              {t("ticketPass.limitedEntry")}
+                            </Badge>
+                            <span className="font-mono text-xs font-bold tracking-wider text-frog-lime">
+                              #{booking.ticket.ticketCode}
+                            </span>
+                          </div>
+                          <p className="font-display text-lg font-extrabold leading-tight sm:text-xl">
+                            {eventTitle}
+                          </p>
+                          <div className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-frog-cream/25 bg-frog-ink/35 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-frog-cream">
+                            <MapPin
+                              className="h-3.5 w-3.5 shrink-0 text-frog-lime"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">
+                              {t("ticketPass.locationPill")}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 bg-frog-paper p-4 sm:grid-cols-2">
+                          <div className="rounded-xl border-2 border-frog-ink/20 bg-frog-cream p-3">
+                            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-espresso">
+                              {t("ticketPass.dateTimeLabel")}
+                            </p>
+                            {booking.event ? (
+                              <>
+                                <p className="mt-1 font-display text-sm font-bold text-frog-ink">
+                                  {formatCasablancaDate(
+                                    booking.event.startsAt,
+                                    locale,
+                                  )}
+                                </p>
+                                <p className="font-mono text-xs font-semibold text-frog-espresso">
+                                  {formatCasablancaTime(
+                                    booking.event.startsAt,
+                                    locale,
+                                  )}{" "}
+                                  –{" "}
+                                  {formatCasablancaTime(
+                                    booking.event.endsAt,
+                                    locale,
+                                  )}
+                                </p>
+                              </>
+                            ) : null}
+                          </div>
+
+                          <div className="rounded-xl border-2 border-frog-ink/20 bg-frog-cream p-3">
+                            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-espresso">
+                              {t("ticketPass.attendeeLabel")}
+                            </p>
+                            <p className="mt-1 truncate font-display text-sm font-bold text-frog-ink">
+                              {memberName || memberCode}
+                            </p>
+                            <p className="font-mono text-xs font-semibold text-frog-forest">
+                              {memberCode}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Dark Forest Counter Entrance Pass Code Box */}
+                        <div className="bg-frog-paper px-4 pb-2">
+                          <div className="rounded-2xl border-2 border-frog-ink bg-frog-forest p-4 text-center text-frog-cream">
+                            <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-frog-lime">
+                              {t("ticketPass.scanAtEntrance")}
+                            </p>
+                            <QrViewfinderFrame
+                              variant="lime"
+                              className="mx-auto max-w-[260px]"
+                            >
+                              <div className="w-full rounded-xl border-2 border-frog-ink bg-frog-paper px-4 py-3 text-center text-frog-ink">
+                                <p className="font-mono text-lg font-extrabold tracking-widest text-frog-forest">
+                                  {booking.ticket.ticketCode}
+                                </p>
+                                <p className="mt-1 text-[11px] text-frog-espresso">
+                                  {t("qrOneTimeNoticeTitle")}
+                                </p>
+                              </div>
+                            </QrViewfinderFrame>
+                          </div>
+                        </div>
+
+                        <div className="bg-frog-paper">
+                          <PerforatedDivider notchClassName="bg-frog-cream" />
+                        </div>
+
+                        <div className="bg-frog-paper px-5 pb-4">
+                          <AnalogBarcode
+                            code={booking.ticket.ticketCode}
+                            subCaption={t("ticketPass.archiveFooter")}
+                            barHeightClassName="h-9"
+                          />
+                        </div>
+
+                        {/* Payment Confirmation Row (D007 strict: Pay at Counter or Free Entry) */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-frog-ink bg-frog-cream px-5 py-3">
+                          <div>
+                            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-frog-espresso">
+                              {t("ticketPass.paymentConfirmationLabel")}
+                            </p>
+                            <p className="font-display text-sm font-bold text-frog-ink">
+                              {isFree
+                                ? t("ticketPass.freeEntryRow")
+                                : t("ticketPass.payAtCounterRow")}
+                            </p>
+                          </div>
+                          <span className="font-display text-base font-extrabold text-frog-forest tabular-nums">
+                            {isFree
+                              ? t("ticketPass.freeEntryRow")
+                              : booking.event
+                                ? formatMad(booking.event.priceCentimes, {
+                                    locale,
+                                  })
+                                : t("ticketPass.payAtCounterRow")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
 
                   {/* Simulated Reminder Preview (Zero External Email) */}
                   {reminderPreview ? (

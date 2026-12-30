@@ -29,6 +29,8 @@ import {
   reconcileManualSaleAction,
   recordCounterSaleAction,
 } from "@/app/actions/staff";
+import { QrViewfinderFrame } from "@/components/brand/analog-motifs";
+import { FrogLogo } from "@/components/brand/frog-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -696,59 +698,64 @@ export function StaffScannerDesk({ desk, locale }: StaffScannerDeskProps) {
   return (
     <div className="space-y-6">
       {/* Staff Desk Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="espresso">{t("eyebrow")}</Badge>
-            <Badge variant="default">
-              {t(`roles.${desk.highestRole}`)}
-            </Badge>
-            {desk.rule.status === "draft" ? (
-              <Badge variant="outline">{t("draftRuleBadge")}</Badge>
-            ) : null}
+      <div className="rounded-2xl border-2 border-frog-ink bg-frog-paper p-5 shadow-frog sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <FrogLogo variant="icon" size="md" className="mt-0.5 hidden sm:inline-flex" />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="espresso">{t("eyebrow")}</Badge>
+                <Badge variant="default">
+                  {t(`roles.${desk.highestRole}`)}
+                </Badge>
+                {desk.rule.status === "draft" ? (
+                  <Badge variant="outline">{t("draftRuleBadge")}</Badge>
+                ) : null}
+              </div>
+              <h1 className="font-display text-2xl font-bold leading-tight text-frog-ink sm:text-3xl">
+                {t("title")}
+              </h1>
+              <p className="text-sm text-frog-espresso">
+                {t("operatorLine", {
+                  name: desk.staffFullName,
+                  points: desk.rule.pointsPerStep,
+                  amount: formatMad(desk.rule.spendStepCentimes, { locale }),
+                })}
+              </p>
+            </div>
           </div>
-          <h1 className="font-display text-2xl font-bold leading-tight text-frog-ink sm:text-3xl">
-            {t("title")}
-          </h1>
-          <p className="text-sm text-frog-espresso">
-            {t("operatorLine", {
-              name: desk.staffFullName,
-              points: desk.rule.pointsPerStep,
-              amount: formatMad(desk.rule.spendStepCentimes, { locale }),
-            })}
-          </p>
-        </div>
 
-        {/* Store Selector (or single-store badge) */}
-        {desk.stores.length > 1 ? (
-          <div className="min-w-[220px] space-y-1">
-            <Label
-              htmlFor="staff-store-select"
-              className="font-mono text-xs font-semibold uppercase tracking-wider text-frog-espresso"
-            >
-              {t("storeLabel")}
-            </Label>
-            <select
-              id="staff-store-select"
-              value={selectedStoreId}
-              onChange={(e) => handleStoreChange(Number(e.target.value))}
-              className="flex min-h-11 w-full rounded-md border-2 border-frog-ink bg-frog-paper px-3 py-2 text-sm font-semibold text-frog-ink shadow-frog-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
-            >
-              {desk.stores.map((store) => (
-                <option key={store.id} value={store.id}>
-                  {store.name} · {store.city}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : activeStore ? (
-          <div className="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-frog-ink bg-frog-paper px-3.5 py-2 font-mono text-xs font-semibold text-frog-ink shadow-frog-sm">
-            <Store className="h-4 w-4 text-frog-forest" />
-            <span>
-              {activeStore.name} · {activeStore.city}
-            </span>
-          </div>
-        ) : null}
+          {/* Store Selector (or single-store badge) */}
+          {desk.stores.length > 1 ? (
+            <div className="min-w-[220px] space-y-1">
+              <Label
+                htmlFor="staff-store-select"
+                className="font-mono text-xs font-semibold uppercase tracking-wider text-frog-espresso"
+              >
+                {t("storeLabel")}
+              </Label>
+              <select
+                id="staff-store-select"
+                value={selectedStoreId}
+                onChange={(e) => handleStoreChange(Number(e.target.value))}
+                className="flex min-h-11 w-full rounded-md border-2 border-frog-ink bg-frog-cream px-3 py-2 text-sm font-semibold text-frog-ink shadow-frog-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-frog-forest"
+              >
+                {desk.stores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.name} · {store.city}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : activeStore ? (
+            <div className="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-frog-ink bg-frog-cream px-3.5 py-2 font-mono text-xs font-semibold text-frog-ink shadow-frog-sm">
+              <Store className="h-4 w-4 text-frog-forest" />
+              <span>
+                {activeStore.name} · {activeStore.city}
+              </span>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {/* D005 Manual POS Mode Banner */}
@@ -827,22 +834,30 @@ export function StaffScannerDesk({ desk, locale }: StaffScannerDeskProps) {
               {/* Native HTTPS Camera Scanner Viewport */}
               {inputMode === "camera" ? (
                 <div className="space-y-3">
-                  <div className="relative overflow-hidden rounded-xl border-2 border-frog-ink bg-frog-forest/95">
-                    <video
-                      ref={videoRef}
-                      playsInline
-                      muted
-                      aria-label={t("cameraViewportLabel")}
-                      className="aspect-[4/3] w-full object-cover"
-                    />
-                    {cameraStatus === "scanning" ? (
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 flex items-center justify-center p-6"
-                      >
-                        <div className="h-40 w-40 rounded-xl border-2 border-frog-lime shadow-[0_0_0_9999px_rgba(41,73,54,0.35)]" />
+                  <div className="rounded-xl border-2 border-frog-ink bg-frog-forest p-2 shadow-frog-sm">
+                    <QrViewfinderFrame
+                      variant="lime"
+                      showTopAccent
+                      contentClassName="w-full"
+                    >
+                      <div className="relative w-full overflow-hidden rounded-lg border-2 border-frog-ink bg-frog-forest/95">
+                        <video
+                          ref={videoRef}
+                          playsInline
+                          muted
+                          aria-label={t("cameraViewportLabel")}
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                        {cameraStatus === "scanning" ? (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 flex items-center justify-center p-6"
+                          >
+                            <div className="h-36 w-36 rounded-xl border-2 border-frog-lime shadow-[0_0_0_9999px_rgba(41,73,54,0.35)]" />
+                          </div>
+                        ) : null}
                       </div>
-                    ) : null}
+                    </QrViewfinderFrame>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -966,7 +981,7 @@ export function StaffScannerDesk({ desk, locale }: StaffScannerDeskProps) {
           {member ? (
             <Card
               aria-live="polite"
-              className="border-2 border-frog-ink bg-frog-lime/25 shadow-frog"
+              className="border-2 border-frog-ink bg-frog-paper shadow-frog"
             >
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -988,20 +1003,20 @@ export function StaffScannerDesk({ desk, locale }: StaffScannerDeskProps) {
 
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-lg border-2 border-frog-ink bg-frog-paper p-3 shadow-frog-sm">
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-espresso">
+                  <div className="rounded-xl border-2 border-frog-ink bg-frog-lime p-3 shadow-frog-sm">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-frog-ink">
                       {t("pointsAvailable")}
                     </p>
-                    <p className="mt-1 font-display text-2xl font-bold text-frog-forest">
+                    <p className="mt-1 font-display text-2xl font-bold tabular-nums text-frog-ink">
                       {member.pointsAvailable} {t("ptsUnit")}
                     </p>
                   </div>
 
-                  <div className="rounded-lg border-2 border-frog-ink bg-frog-paper p-3 shadow-frog-sm">
+                  <div className="rounded-xl border-2 border-frog-ink bg-frog-cream p-3 shadow-frog-sm">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-frog-espresso">
                       {t("carryLabel")}
                     </p>
-                    <p className="mt-1 font-display text-2xl font-bold text-frog-ink">
+                    <p className="mt-1 font-display text-2xl font-bold tabular-nums text-frog-ink">
                       {formatMad(member.spendCarryCentimes, { locale })}
                     </p>
                   </div>

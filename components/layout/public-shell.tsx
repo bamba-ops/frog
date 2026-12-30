@@ -88,6 +88,18 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
                     {tNav("card")}
                   </Link>
                 </Button>
+                <form action={signOutAction}>
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    size="sm"
+                    aria-label={tCommon("signOut")}
+                    className="h-10"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>{tCommon("signOut")}</span>
+                  </Button>
+                </form>
               </>
             ) : (
               <>
@@ -104,13 +116,27 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
           {/* Mobile actions & drawer (< md) */}
           <div className="flex items-center gap-2 md:hidden">
             {member ? (
-              <Link
-                href="/club"
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border-2 border-frog-ink bg-frog-lime px-2.5 font-mono text-xs font-bold text-frog-ink shadow-frog-sm"
-              >
-                <QrCode className="h-3.5 w-3.5" />
-                <span>{member.pointsAvailable} PTS</span>
-              </Link>
+              <>
+                <Link
+                  href="/club"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md border-2 border-frog-ink bg-frog-lime px-2.5 font-mono text-xs font-bold text-frog-ink shadow-frog-sm"
+                >
+                  <QrCode className="h-3.5 w-3.5" />
+                  <span>{member.pointsAvailable} PTS</span>
+                </Link>
+                <form action={signOutAction}>
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    size="icon"
+                    aria-label={tCommon("signOut")}
+                    title={tCommon("signOut")}
+                    className="h-9 w-9"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </form>
+              </>
             ) : (
               <Button asChild variant="lime" size="sm">
                 <Link href="/register">{tNav("joinClub")}</Link>
