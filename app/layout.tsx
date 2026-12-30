@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { NetworkStatusBanner } from "@/components/layout/network-status-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { getLocaleDirection, type SupportedLocale } from "@/lib/format";
 import "./globals.css";
@@ -68,6 +69,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <NetworkStatusBanner />
           {children}
           <Toaster />
         </NextIntlClientProvider>

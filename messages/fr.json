@@ -1561,5 +1561,18 @@
         "exportSuccess": "Export CNDP généré et journalisé dans audit_events."
       }
     }
+  },
+  "network": {
+    "offlineBanner": "Connexion Internet perdue. Reconnectez-vous à Internet pour continuer.",
+    "rechecking": "Vérification de la connexion…",
+    "retry": "Réessayer",
+    "sessionExpiredBanner": "Votre session a expiré. Veuillez vous reconnecter pour continuer.",
+    "signInCta": "Se connecter",
+    "fallbackOfflineTitle": "Connexion Internet perdue",
+    "fallbackOfflineBody": "Impossible de joindre FROG Coffee Club pour le moment. Votre session reste conservée — reconnectez-vous à Internet puis réessayez.",
+    "fallbackExpiredTitle": "Votre session a expiré",
+    "fallbackExpiredBody": "Par sécurité, votre session a expiré pendant votre absence. Connectez-vous pour reprendre où vous en étiez.",
+    "fallbackGenericTitle": "Un problème temporaire est survenu",
+    "fallbackGenericBody": "Cette page n'a pas pu se charger correctement. Réessayez dans un instant."
   }
 }
